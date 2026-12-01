@@ -1,6 +1,7 @@
 import { primaryButton, secondaryButton } from "./Confirmation";
 import Photo from "./Photo";
 import { details } from "./restaurant-details";
+import { PhoneLink } from "./site-contact";
 
 // placeholder copy to confirm with NALA; it promises only what the FAQ already does
 const points = ["Tables for seven or more", "A menu planned with you", "Birthdays, anniversaries and family feasts"];
@@ -67,9 +68,9 @@ export default function Celebrations() {
                 <path d="M8 13V3M4 7l4-4 4 4" />
               </svg>
             </a>
-            <a href={`tel:${details.phone.replaceAll(" ", "")}`} className={secondaryButton}>
-              Call {details.phone}
-            </a>
+            <PhoneLink className={secondaryButton}>
+              Call{" "}
+            </PhoneLink>
           </div>
         </div>
       </div>

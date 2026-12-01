@@ -93,11 +93,12 @@ export default function OrderCategories({ items }: { items: OrderCategory[] }) {
               href={`#${item.id}`}
               aria-current={active === item.id ? "true" : undefined}
               onClick={(event) => jump(event, item.id)}
+              title={item.label}
               className="group flex h-10 items-center gap-3 rounded-full border border-line px-4 text-14 font-medium whitespace-nowrap text-body outline-green transition-colors duration-150 ease-brand hover:border-line-strong hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 aria-[current]:border-primary aria-[current]:bg-primary aria-[current]:text-on-primary lg:h-auto lg:rounded-2xl lg:border-transparent lg:py-2 lg:pr-3 lg:pl-2 lg:hover:border-transparent lg:hover:bg-mint lg:aria-[current]:border-line-strong lg:aria-[current]:bg-mint lg:aria-[current]:text-ink"
             >
               {/* desktop: the category's photo, round, and its count */}
               <span className="relative hidden size-9 shrink-0 overflow-hidden rounded-full bg-card lg:block">
-                <Image src={item.image} alt="" fill sizes="2.25rem" className="object-cover" />
+                <Image src={item.image} alt="" fill sizes="2.25rem" unoptimized={item.image.startsWith("http")} className="object-cover" />
               </span>
               <span className="lg:flex-1">{item.label}</span>
               <span className="hidden text-13 text-subtle tabular-nums lg:inline">{item.count}</span>

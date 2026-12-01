@@ -4,6 +4,7 @@ import Logo from "./Logo";
 import { details } from "./restaurant-details";
 import BookingButton from "./BookingButton";
 import { policies } from "./policies";
+import { AddressLine, EmailLink, PhoneLink } from "./site-contact";
 
 const columns = [
   {
@@ -77,17 +78,13 @@ export default function Footer() {
             <h2 className={label}>Find Us</h2>
             <address className="mt-5 space-y-3 not-italic">
               <p>
-                {details.address[0]}
+                <AddressLine line={0} />
                 <br />
-                {details.address[1]}
+                <AddressLine line={1} />
               </p>
               <p>
-                <a href={`tel:${details.phone.replaceAll(" ", "")}`} className={`block ${link}`}>
-                  {details.phone}
-                </a>
-                <a href={`mailto:${details.email}`} className={`block ${link}`}>
-                  {details.email}
-                </a>
+                <PhoneLink className={`block ${link}`} />
+                <EmailLink className={`block ${link}`} />
               </p>
               <p className="text-pretty text-body">{details.hours}</p>
             </address>

@@ -20,7 +20,7 @@ export default function Reservation() {
             Reserve <em>a table</em>
           </h2>
           <p data-reveal="lines" className="mt-6 max-w-[26rem] text-16 leading-[1.6] text-pretty text-body sm:text-18">
-            Choose a date and time, leave your name and number, and we&rsquo;ll call to confirm your table.
+            Choose a date, a time and how many of you are coming. We&rsquo;ll find the right table, and your booking is made there and then.
           </p>
         </div>
         <div data-reveal="rise" className="lg:col-span-7">

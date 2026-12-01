@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { details } from "./restaurant-details";
+import { PhoneLink } from "./site-contact";
 
 // the site's standard buttons, as pills: solid green, then outlined
 export const primaryButton =
@@ -25,14 +26,8 @@ export function Arrow() {
 }
 
 export function CallUs() {
-  return (
-    <a
-      href={`tel:${details.phone.replaceAll(" ", "")}`}
-      className="whitespace-nowrap text-ink transition-colors duration-150 ease-brand hover:text-green"
-    >
-      {details.phone}
-    </a>
-  );
+  // the restaurant's number as managed in the admin portal
+  return <PhoneLink className="whitespace-nowrap text-ink transition-colors duration-150 ease-brand hover:text-green" />;
 }
 
 /** Holds the space while the page hydrates, before the browser's copy of the form is read. */

@@ -6,7 +6,9 @@ import Confirmation, { Arrow, CallUs, ConfirmationPending, primaryButton, second
 import { itemCount } from "./FloatingCart";
 import { useHandoff } from "./handoff";
 import { currency } from "./menu-data";
-import { itemLabel, orderHandoff, orderPath, orderSettings } from "./order-data";
+import { itemLabel, orderHandoff, orderPath } from "./order-data";
+import { OrderStatusSteps, trackHref, useTrackedOrder } from "./order-tracking";
+import type { OrderStatus } from "./rms-api";
 
 // The order thank-you page's content: the order checkout just handed over, read back as a receipt.
 export default function OrderConfirmation() {
@@ -15,7 +17,13 @@ export default function OrderConfirmation() {
   if (order === undefined) return <ConfirmationPending />;
 
   // nothing handed over, or an order kept in an older shape this page can't read
-  if (!order || typeof order.name !== "string" || typeof order.address !== "string" || !Array.isArray(order.lines)) {
+  if (
+    !order ||
+    typeof order.reference !== "string" ||
+    typeof order.name !== "string" ||
+    typeof order.address !== "string" ||
+    !Array.isArray(order.lines)
+  ) {
     return (
       <Confirmation
         eyebrow="Order Online"
@@ -57,8 +65,8 @@ export default function OrderConfirmation() {
       title={`Thank you, ${order.name.trim().split(/\s+/)[0]}.`}
       intro={
         <>
-          Your order <span className="whitespace-nowrap text-ink">{order.reference}</span> is in. We&rsquo;ll confirm
-          it on WhatsApp shortly.
+          Your order <span className="whitespace-nowrap text-ink">{order.reference}</span> is with the restaurant.
+          We&rsquo;ve emailed you a confirmation with a private link to follow it.
         </>
       }
       rows={rows}
@@ -74,6 +82,25 @@ export default function OrderConfirmation() {
         </>
       }
     >
+      <div className="mt-8">
+        {order.trackingToken ? (
+          <LiveProgress token={order.trackingToken} initial={order.status} />
+        ) : (
+          <OrderStatusSteps status={order.status} />
+        )}
+      </div>
+      {order.trackingToken && (
+        <p className="mt-4 text-14 text-body">
+          <Link
+            href={trackHref(order.trackingToken)}
+            className="text-ink underline decoration-green/40 underline-offset-4 hover:decoration-green"
+          >
+            Track your order
+          </Link>{" "}
+          — the same private link as in your email.
+        </p>
+      )}
+
       {/* the receipt: what was ordered and what it comes to. No reveal: it's read from the browser
           after the page has loaded, so it shows as it arrives */}
       <section aria-labelledby="receipt" className="mt-8 rounded-2xl bg-card px-5 py-6 text-left sm:px-7">
@@ -121,7 +148,7 @@ export default function OrderConfirmation() {
           </div>
         </dl>
 
-        <p className="mt-4 border-t border-line pt-4 text-14 text-pretty text-body">{orderSettings.payment}</p>
+        <p className="mt-4 border-t border-line pt-4 text-14 text-pretty text-body">{order.payment}</p>
       </section>
 
       <p className="mt-6 text-14 text-pretty text-body">
@@ -129,4 +156,11 @@ export default function OrderConfirmation() {
       </p>
     </Confirmation>
   );
+}
+
+// The order's live status, from the restaurant's system (the first status is the one checkout got).
+function LiveProgress({ token, initial }: { token: string; initial: OrderStatus }) {
+  const tracked = useTrackedOrder(token);
+  const order = tracked.state === "ready" ? tracked.order : null;
+  return <OrderStatusSteps status={order?.status ?? initial} reason={order?.cancellation_reason} />;
 }
