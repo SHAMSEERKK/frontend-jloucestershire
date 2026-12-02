@@ -92,7 +92,7 @@ export default function TestimonialSlider({ heading, testimonials }: { heading: 
         aria-label="Guest reviews"
         tabIndex={0}
         onScroll={updateEdges}
-        className="mt-10 snap-x snap-mandatory overflow-x-auto rounded-3xl outline-green scrollbar-none focus-visible:outline-2 focus-visible:outline-offset-4 sm:mt-12 [&::-webkit-scrollbar]:hidden"
+        className="relative mt-10 snap-x snap-mandatory overflow-x-auto rounded-3xl outline-green scrollbar-none focus-visible:outline-2 focus-visible:outline-offset-4 sm:mt-12 [&::-webkit-scrollbar]:hidden"
       >
         <ul className="flex gap-4 sm:gap-6">
           {testimonials.map((t) => (

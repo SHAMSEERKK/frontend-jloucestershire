@@ -161,13 +161,14 @@ export default function OrderDish({
 
       <div data-card-photo className="relative order-first aspect-[4/3] overflow-hidden bg-mint">
         <div className="absolute inset-0 transition-[scale] duration-700 ease-brand motion-safe:group-hover/dish:scale-105">
-          {/* placeholder photo (see order-data); named for the dish, as it stands in for its picture */}
+          {/* the dish photo from the admin portal (a full URL, served as is) or a placeholder */}
           <Image
             src={dish.image}
             alt={dish.name}
             fill
             loading={eager ? "eager" : "lazy"}
             sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 34vw, (min-width: 640px) 46vw, 92vw"
+            unoptimized={dish.image.startsWith("http")}
             className="object-cover"
           />
         </div>

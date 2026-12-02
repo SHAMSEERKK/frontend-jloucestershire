@@ -126,6 +126,12 @@
     @apply text-[4.07125vw] sm:text-[2.150538vw] lg:text-[min(1.111111vw,18px)];
     /* Instrument Serif has a single weight; show it as drawn rather than faux-bolded */
     font-synthesis-weight: none;
+    /* hide the page's scrollbar; the page still scrolls (wheel, touch, keys) */
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar {
+    display: none;
   }
 
   @media (width >= 40rem) {

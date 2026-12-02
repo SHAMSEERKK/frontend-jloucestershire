@@ -34,7 +34,7 @@ export default function BookingDialog({ children }: { children: ReactNode }) {
         onClick={(e) => {
           if (pressedBackdrop.current && e.target === e.currentTarget) dialog.current?.close();
         }}
-        className="m-auto max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] max-w-240 overflow-y-auto overscroll-contain rounded-3xl bg-mint p-0 text-ink opacity-0 transition-[opacity,translate,display,overlay] transition-discrete duration-300 ease-brand backdrop:bg-ink/40 backdrop:backdrop-blur-xs open:translate-y-0 open:opacity-100 starting:open:translate-y-3 starting:open:opacity-0 motion-reduce:transition-none"
+        className="m-auto max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] max-w-240 overflow-y-auto overscroll-contain scrollbar-none rounded-3xl [&::-webkit-scrollbar]:hidden bg-mint p-0 text-ink opacity-0 transition-[opacity,translate,display,overlay] transition-discrete duration-300 ease-brand backdrop:bg-ink/40 backdrop:backdrop-blur-xs open:translate-y-0 open:opacity-100 starting:open:translate-y-3 starting:open:opacity-0 motion-reduce:transition-none"
       >
         <div className="relative">
           <button
