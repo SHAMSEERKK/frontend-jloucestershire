@@ -6,8 +6,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import BookingButton from "./BookingButton";
-import { currency } from "./menu-data";
-import { orderCourses, orderPath } from "./order-data";
+import { currency, menu } from "./menu-data";
+import { orderPath } from "./order-data";
 
 // Each dish on the table: its menu name, set as the title with one part in italic, and a placeholder
 // photo of a plate seen from above — stand-ins from the image library (see public/images/manifest.json),
@@ -33,16 +33,18 @@ const plates = [
   },
 ];
 
+// The home page's showcase uses the printed menu (menu-data) for each plate's description and
+// price; ordering itself (the link) uses the live menu from the restaurant's system.
 const dishes = plates.flatMap((plate) =>
-  orderCourses.flatMap((course) =>
+  menu.flatMap((course) =>
     course.dishes
       .filter((dish) => dish.name === plate.name)
       .map((dish) => ({
         ...plate,
         image: `/images/${plate.image}.jpg`,
         description: plate.description ?? dish.description,
-        price: dish.items[0].price,
-        href: `${orderPath}#${course.id}`,
+        price: typeof dish.price === "number" ? dish.price : dish.price[0].price,
+        href: orderPath,
       })),
   ),
 );

@@ -4,10 +4,10 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Chilli } from "./MenuDish";
 import { currency } from "./menu-data";
-import { itemLabel, type OrderItem, type orderCourses } from "./order-data";
+import { itemLabel, type OrderDishData, type OrderItem } from "./order-data";
 import QuantityStepper from "./QuantityStepper";
 
-export type OrderDishData = (typeof orderCourses)[number]["dishes"][number];
+export type { OrderDishData };
 
 const dietLabel = { veg: "Veg", vegan: "Vegan" };
 const spiceLabel = { 1: "Spiced", 2: "Hot" };
@@ -47,6 +47,15 @@ function ItemAction({
   const onClickCapture = (event: MouseEvent<HTMLDivElement>) => {
     if (quantity === 1 && (event.target as Element).closest('[aria-label^="Remove"]')) refocus.current = "add";
   };
+
+  if (!item.available) {
+    // switched off for the day in the admin portal: shown, but not orderable
+    return (
+      <span className="flex h-10 shrink-0 items-center justify-center rounded-full border border-line px-4 text-12 font-medium tracking-widest text-subtle uppercase">
+        Unavailable
+      </span>
+    );
+  }
 
   return (
     <div ref={wrap} onClickCapture={onClickCapture} className="shrink-0">
@@ -152,13 +161,14 @@ export default function OrderDish({
 
       <div data-card-photo className="relative order-first aspect-[4/3] overflow-hidden bg-mint">
         <div className="absolute inset-0 transition-[scale] duration-700 ease-brand motion-safe:group-hover/dish:scale-105">
-          {/* placeholder photo (see order-data); named for the dish, as it stands in for its picture */}
+          {/* the dish photo from the admin portal (a full URL, served as is) or a placeholder */}
           <Image
             src={dish.image}
             alt={dish.name}
             fill
             loading={eager ? "eager" : "lazy"}
             sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 34vw, (min-width: 640px) 46vw, 92vw"
+            unoptimized={dish.image.startsWith("http")}
             className="object-cover"
           />
         </div>

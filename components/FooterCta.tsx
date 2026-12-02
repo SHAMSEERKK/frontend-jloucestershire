@@ -2,13 +2,15 @@ import Link from "next/link";
 import BookingButton from "./BookingButton";
 import { Arrow, primaryButton, secondaryButton } from "./Confirmation";
 import { details } from "./restaurant-details";
+import { AddressLine, PhoneLink } from "./site-contact";
 
 const rows = [
   { label: "Open", value: details.days },
   { label: "Lunch", value: details.lunch },
   { label: "Dinner", value: details.dinner },
-  { label: "Where", value: details.address[0].replace(/,$/, "") },
-  { label: "Call", value: details.phone, href: `tel:${details.phone.replaceAll(" ", "")}` },
+  // admin-managed contact details (Settings → General Settings), shown live
+  { label: "Where", value: <AddressLine line={0} trimComma /> },
+  { label: "Call", value: <PhoneLink className="transition-colors duration-150 ease-brand hover:text-green" /> },
 ];
 
 // Closing call to action on every page, with the essentials beside it: an outlined card, just above
@@ -45,13 +47,7 @@ export default function FooterCta() {
               >
                 <dt className="text-12 font-medium tracking-widest text-subtle uppercase">{row.label}</dt>
                 <dd className="text-right text-16 text-ink">
-                  {row.href ? (
-                    <a href={row.href} className="transition-colors duration-150 ease-brand hover:text-green">
-                      {row.value}
-                    </a>
-                  ) : (
-                    row.value
-                  )}
+                  {row.value}
                 </dd>
               </div>
             ))}

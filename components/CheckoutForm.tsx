@@ -8,7 +8,8 @@ import CheckoutSummary from "./CheckoutSummary";
 import { Arrow, ConfirmationPending, primaryButton } from "./Confirmation";
 import { box, errorText, fieldLabel, input, label, textarea } from "./form-styles";
 import { currency } from "./menu-data";
-import { orderConfirmedPath, orderHandoff, orderPath, orderSettings, type PlacedOrder } from "./order-data";
+import { orderConfirmedPath, orderHandoff, orderPath, reloadMenu, type PlacedOrder } from "./order-data";
+import { BookingApiError, branchId, placeOrder as submitOrder } from "./rms-api";
 
 type Field = "name" | "email" | "whatsapp" | "address";
 // the order the fields appear in, so the first one with a problem gets the focus
@@ -55,6 +56,9 @@ export default function CheckoutForm() {
   // itself is emptied straight away)
   const [placed, setPlaced] = useState<Snapshot | null>(null);
   const placing = useRef(false);
+  // one key per order attempt: a retry after a lost response returns the same order, never a second
+  const orderKey = useRef<string | null>(null);
+  const [submitError, setSubmitError] = useState("");
   const hadLines = useRef(false);
 
   // This page stays mounted, hidden, while other pages are open (Cache Components keeps it for the back
@@ -113,6 +117,21 @@ export default function CheckoutForm() {
   }
 
   const { lines, subtotal } = placed ?? cart;
+  const settings = cart.settings;
+
+  if (cart.menuError && !placed) {
+    return (
+      <div className="lg:col-span-7">
+        <div role="alert" className="relative rounded-3xl bg-mint px-6 py-12 text-center sm:px-12">
+          <h2 className="text-28 leading-[1.25] text-ink">We can&rsquo;t take your order just now</h2>
+          <p className="mx-auto mt-3 max-w-100 text-16 leading-[1.5] text-pretty text-body">{cart.menuError}</p>
+          <button type="button" onClick={reloadMenu} className={`${primaryButton} mx-auto mt-7 w-fit cursor-pointer`}>
+            Try again
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (!lines.length) {
     return (
@@ -138,16 +157,17 @@ export default function CheckoutForm() {
     );
   }
 
-  const { deliveryFee } = orderSettings;
+  const deliveryFee = settings?.deliveryFee ?? 0;
+  const deliveryMinimum = settings?.deliveryMinimum ?? 0;
   const total = subtotal + deliveryFee;
-  const shortfall = pennies(orderSettings.deliveryMinimum - subtotal);
+  const shortfall = pennies(deliveryMinimum - subtotal);
   const short = shortfall > 0;
 
   const clearError = (field: Field) => {
     if (errors[field]) setErrors(({ [field]: _, ...rest }) => rest);
   };
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (placing.current) return;
     // Place order reads as unavailable under the minimum: point to the reason beside it instead
@@ -173,8 +193,8 @@ export default function CheckoutForm() {
     if (!/^\+?[\d\s()-]+$/.test(whatsapp) || digits.length < 10 || digits.length > 15) {
       next.whatsapp = "Please enter your WhatsApp number, with at least 10 digits.";
     }
-    if (address.length < 10) next.address = "Please enter your full address, with the postcode.";
-    else if (!postcodePattern.test(address)) next.address = "Please add your postcode, like SW3 4RP.";
+    // no postcode format check for now (2026-12-01): just a complete address
+    if (address.length < 10) next.address = "Please enter your full delivery address.";
     setErrors(next);
 
     const first = fields.find((field) => next[field]);
@@ -183,33 +203,91 @@ export default function CheckoutForm() {
       return;
     }
 
-    const order: PlacedOrder = {
-      reference: `NALA-${String(Math.floor(Math.random() * 10000)).padStart(4, "0")}`,
-      name,
-      email,
-      whatsapp,
-      address: tidyAddress(address),
-      // price is each, as on the menu
-      lines: lines.map(({ item, quantity }) => ({
-        name: item.name,
-        choice: item.choice,
-        quantity,
-        price: item.price,
-        image: item.image,
-      })),
-      subtotal: pennies(subtotal),
-      deliveryFee,
-      total: pennies(total),
-    };
+    if (!branchId) {
+      setSubmitError("Online ordering isn’t set up for this website yet.");
+      return;
+    }
 
-    // TODO: send the order to the restaurant (email, WhatsApp or an ordering system) and confirm it to the
-    // guest on WhatsApp and by email. Nothing is sent yet.
-    orderHandoff.store(order);
-
+    // Sent to the restaurant's system, which prices the order from its menu, checks every item is
+    // still available and the minimum is met, and records it for the staff. Payment is taken on
+    // delivery (no online payment yet).
     placing.current = true;
     setPlaced({ lines, subtotal });
-    clearCart();
-    router.push(orderConfirmedPath);
+    setSubmitError("");
+    orderKey.current ??= crypto.randomUUID();
+    try {
+      const saved = await submitOrder(
+        branchId,
+        {
+          items: lines.map(({ item, quantity }) => ({
+            item_id: item.productId,
+            ...(item.variantId ? { variant_id: item.variantId } : {}),
+            quantity,
+          })),
+          customer_name: name,
+          customer_email: email,
+          customer_phone: whatsapp,
+          delivery_address: tidyAddress(address),
+        },
+        orderKey.current,
+      );
+      const photoOf = (name: string, choice: string) =>
+        lines.find((l) => l.item.name === name && (l.item.choice ?? "") === choice)?.item.image ?? "";
+      const order: PlacedOrder = {
+        trackingToken: saved.tracking_token ?? null,
+        reference: saved.reference,
+        status: saved.status,
+        name: saved.customer_name,
+        email: saved.customer_email,
+        whatsapp: saved.customer_phone,
+        address: saved.delivery_address,
+        // price is each, as the restaurant charged it
+        lines: saved.items.map((line) => ({
+          name: line.name,
+          choice: line.variant_name || undefined,
+          quantity: line.quantity,
+          price: Number(line.unit_price),
+          image: photoOf(line.name, line.variant_name),
+        })),
+        subtotal: Number(saved.subtotal),
+        deliveryFee: Number(saved.delivery_fee),
+        total: Number(saved.total),
+        payment: settings?.payment ?? "",
+      };
+      orderHandoff.store(order);
+      orderKey.current = null;
+      clearCart();
+      router.push(orderConfirmedPath);
+    } catch (error) {
+      placing.current = false;
+      setPlaced(null);
+      if (!(error instanceof BookingApiError)) {
+        setSubmitError("Something went wrong. Please try again.");
+        return;
+      }
+      // the menu changed under the guest (sold out, removed): show it as it is now
+      if (error.code === "items_unavailable") reloadMenu();
+      const first = (key: string) => {
+        const value = error.data[key];
+        return Array.isArray(value) && typeof value[0] === "string" ? value[0] : undefined;
+      };
+      const fieldErrors: Partial<Record<Field, string>> = {};
+      const nameError = first("customer_name");
+      const emailError = first("customer_email");
+      const phoneError = first("customer_phone");
+      const addressError = first("delivery_address");
+      if (nameError) fieldErrors.name = nameError;
+      if (emailError) fieldErrors.email = emailError;
+      if (phoneError) fieldErrors.whatsapp = phoneError;
+      if (addressError) fieldErrors.address = addressError;
+      const firstField = fields.find((field) => fieldErrors[field]);
+      if (firstField) {
+        setErrors(fieldErrors);
+        setFocusRequest({ field: firstField });
+        return;
+      }
+      setSubmitError(error.message);
+    }
   }
 
   const summary = { lines, subtotal, deliveryFee, total, disabled: !!placed };
@@ -223,7 +301,7 @@ export default function CheckoutForm() {
         tabIndex={-1}
         className="text-14 text-pretty text-body outline-none"
       >
-        Our minimum for delivery is {currency.format(orderSettings.deliveryMinimum)}. Add{" "}
+        Our minimum for delivery is {currency.format(deliveryMinimum)}. Add{" "}
         <span className="text-ink tabular-nums">{currency.format(shortfall)}</span> more to place your order.{" "}
         <Link href={orderPath} className={textLink}>
           Add more dishes
@@ -274,12 +352,17 @@ export default function CheckoutForm() {
 
         <form
           id={formId}
-          onSubmit={handleSubmit}
+          onSubmit={(e) => void handleSubmit(e)}
           onInput={(e) => clearError((e.target as HTMLInputElement).name as Field)}
           noValidate
           aria-labelledby={`${id}-title`}
           className="mt-8 lg:col-span-7 lg:col-start-1 lg:row-start-2 lg:mt-0"
         >
+          {submitError && (
+            <p role="alert" className="mb-4 border-l-2 border-red-600 pl-3 text-14 text-pretty text-red-700">
+              {submitError}
+            </p>
+          )}
           {/* on a card like the booking and enquiry forms */}
           <fieldset disabled={!!placed} className={`min-w-0 ${box}`}>
             <p id={`${id}-title`} className={label}>
@@ -345,7 +428,7 @@ export default function CheckoutForm() {
 
           <p className="mt-6 flex items-center gap-2.5 text-14 text-pretty text-body">
             <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-green" />
-            {orderSettings.payment}
+            {settings?.payment}
           </p>
           {/* the privacy notice where the details are collected; new tab, so the order isn't lost */}
           <p className="mt-3 text-12 leading-[1.5] text-pretty text-subtle">

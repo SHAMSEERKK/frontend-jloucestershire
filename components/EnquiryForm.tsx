@@ -6,6 +6,7 @@ import BookingButton from "./BookingButton";
 import { messageHandoff, sentPath } from "./enquiry-message";
 import { box, chip, divider, errorText, fieldLabel, input, label, textarea } from "./form-styles";
 import { details } from "./restaurant-details";
+import { PhoneLink } from "./site-contact";
 
 // placeholder — confirm the enquiry topics with NALA
 const topics = ["General", "Large group", "Celebration", "Feedback"];
@@ -171,12 +172,7 @@ export default function EnquiryForm() {
       <div className={`mt-6 flex flex-col gap-4 border-t pt-5 sm:flex-row sm:items-center sm:justify-between ${divider}`}>
         <p className="text-14 text-body">
           Prefer to talk? Call us on{" "}
-          <a
-            href={`tel:${details.phone.replaceAll(" ", "")}`}
-            className="text-ink transition-colors duration-150 ease-brand hover:text-green"
-          >
-            {details.phone}
-          </a>
+          <PhoneLink className="text-ink transition-colors duration-150 ease-brand hover:text-green" />
           .
         </p>
         <button
