@@ -3,9 +3,9 @@ import PageBanner from "./PageBanner";
 // Opening of the About page, over the kitchen at the pass.
 export default function AboutHero() {
   return (
-    // placeholder photo — a stand-in from the image library; replace with NALA's own kitchen
+    // NALA’s own photo (see public/images/nala-*)
     <PageBanner
-      image="/images/chefs-plating-at-the-pass-under-copper-lamps.jpg"
+      image="/images/nala-chef-plating-wide.jpg"
       imagePosition="object-[50%_40%]"
       page="About"
       title={

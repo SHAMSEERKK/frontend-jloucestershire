@@ -11,8 +11,8 @@ export const metadata: Metadata = {
 export default function ReservationConfirmed() {
   return (
     <main data-dark-hero>
-      {/* placeholder photo — a stand-in from the image library */}
-      <PageCover image="/images/the-dining-room-laid-for-dinner-beside-tall-windows.jpg">
+      {/* NALA’s own photo (see public/images/nala-*) */}
+      <PageCover image="/images/nala-gloucestershire-biryani-and-a-cocktail-in-the-dining-room.jpg">
         <BookingConfirmation />
       </PageCover>
     </main>

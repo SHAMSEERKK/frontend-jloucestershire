@@ -13,9 +13,9 @@ const link = "transition-colors duration-150 ease-brand hover:text-green";
 // on a frosted card beside the title, so they're the first thing you see.
 export default function ContactHero() {
   return (
-    // placeholder photo — a stand-in from the image library; replace with NALA's own front window
+    // NALA’s own photo (see public/images/nala-*)
     <PageBanner
-      image="/images/the-dining-room-through-the-front-window-at-night.jpg"
+      image="/images/nala-gloucestershire-biryani-and-a-cocktail-in-the-dining-room.jpg"
       page="Contact Us"
       title={
         <>

@@ -2,52 +2,53 @@ import Image from "next/image";
 
 type Photo = { src: string; alt: string; title: string; caption: string; sizes: string; className: string };
 
-// placeholder — the photos are stand-ins from the image library; replace with NALA's own
+// NALA's own photos: the dining room from the Gloucestershire shoot, the dishes and tables from the
+// Redhill shoot
 const photos: Photo[] = [
   {
-    src: "/images/the-main-dining-room-laid-for-dinner-lamps-glowing-along-a-l.jpg",
-    alt: "The main dining room laid for dinner, wall lamps glowing",
+    src: "/images/nala-gloucestershire-dining-room-portrait.jpg",
+    alt: "Thalassery biryani and a cocktail on a table in the lamplit dining room",
     title: "The dining room",
-    caption: "Laid for dinner, lamps lit along the wall",
+    caption: "Biryani and a cocktail, lamps lit behind",
     sizes: "(min-width: 1024px) 25vw, 50vw",
     className: "",
   },
   {
-    src: "/images/devilled-scallop-on-the-shell.jpg",
-    alt: "Two seared scallops served on the shell beside a candle",
+    src: "/images/nala-starters-portrait.jpg",
+    alt: "NALA’s 65 with two chutneys, a burger and fries behind",
     title: "From the kitchen",
-    caption: "Seared on the shell, served by candlelight",
+    caption: "NALA’s 65, straight from the fryer",
     sizes: "(min-width: 1024px) 25vw, 50vw",
     className: "lg:row-span-2",
   },
   {
-    src: "/images/the-seed-rooms-long-table-by-candlelight-beside-the-old-seed.jpg",
-    alt: "A long table set by candlelight in a private dining room",
-    title: "The long table",
-    caption: "Set by candlelight for a private dinner",
+    src: "/images/nala-plates-on-a-dark-table.jpg",
+    alt: "A table laid with starters, chaat and chutneys to share",
+    title: "The table",
+    caption: "Laid with starters to share",
     sizes: "(min-width: 1024px) 50vw, 100vw",
     className: "col-span-2",
   },
   {
-    src: "/images/the-cellar-room-lined-with-wine-racks-around-a-single-table.jpg",
-    alt: "A single table laid in a cellar lined with wine racks",
-    title: "The cellar",
-    caption: "One table, surrounded by the wine list",
+    src: "/images/nala-spritz-and-sizzling-starter.jpg",
+    alt: "A spritz beside a plate of crisp fried starters",
+    title: "The bar",
+    caption: "A spritz beside a sizzling starter",
     sizes: "(min-width: 1024px) 25vw, 50vw",
     className: "",
   },
   {
-    src: "/images/leather-stools-along-the-counter-facing-the-open-kitchen-pas.jpg",
-    alt: "Leather stools along a counter facing the open kitchen",
-    title: "The counter",
-    caption: "Front-row seats facing the open kitchen",
+    src: "/images/nala-chef-at-the-pass-wide.jpg",
+    alt: "A NALA chef arranging starters on a table of dishes",
+    title: "The pass",
+    caption: "Every plate finished by hand",
     sizes: "50vw",
-    className: "lg:col-span-2 [&_img]:object-[65%_50%]",
+    className: "lg:col-span-2",
   },
 ];
 
-// Bento grid: two columns on mobile and tablet, pairs either side of the wide long table; four on
-// desktop, the scallop running two rows tall in the middle between a stacked pair and two wide photos.
+// Bento grid: two columns on mobile and tablet, pairs either side of the wide table photo; four on
+// desktop, the starters running two rows tall in the middle between a stacked pair and two wide photos.
 export default function Gallery() {
   return (
     <section id="gallery" aria-labelledby="gallery-title" className="bg-background">

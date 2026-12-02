@@ -13,8 +13,8 @@ export const metadata: Metadata = {
 export default function TrackOrderPage() {
   return (
     <main data-dark-hero>
-      {/* placeholder photo — a stand-in from the image library, as on the other thank-you pages */}
-      <PageCover image="/images/chef-plating-a-dish-under-the-pass-lamp.jpg">
+      {/* NALA’s own photo (see public/images/nala-*) */}
+      <PageCover image="/images/nala-thalassery-biryani-lid-lifted.jpg">
         <TrackOrder />
       </PageCover>
     </main>

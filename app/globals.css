@@ -126,12 +126,13 @@
     @apply text-[4.07125vw] sm:text-[2.150538vw] lg:text-[min(1.111111vw,18px)];
     /* Instrument Serif has a single weight; show it as drawn rather than faux-bolded */
     font-synthesis-weight: none;
-    /* hide the page's scrollbar; the page still scrolls (wheel, touch, keys) */
-    scrollbar-width: none;
+    /* a slim scrollbar in the page's colours: a soft cream thumb on the near-black page */
+    scrollbar-width: thin;
+    scrollbar-color: rgb(238 233 223 / 0.28) var(--color-night);
   }
 
-  html::-webkit-scrollbar {
-    display: none;
+  html:hover {
+    scrollbar-color: rgb(238 233 223 / 0.45) var(--color-night);
   }
 
   @media (width >= 40rem) {

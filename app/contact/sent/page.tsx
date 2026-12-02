@@ -11,8 +11,8 @@ export const metadata: Metadata = {
 export default function MessageSent() {
   return (
     <main data-dark-hero>
-      {/* placeholder photo — a stand-in from the image library */}
-      <PageCover image="/images/the-dining-room-in-the-evening-tables-laid-by-a-tall-sash-wi.jpg">
+      {/* NALA’s own photo (see public/images/nala-*) */}
+      <PageCover image="/images/nala-gloucestershire-dining-room-portrait.jpg">
         <MessageConfirmation />
       </PageCover>
     </main>

@@ -11,50 +11,34 @@ export const orderPath = "/order";
 export const checkoutPath = "/checkout";
 export const orderConfirmedPath = "/order/confirmed";
 
-// placeholder photos — stand-ins from the image library, used for products without a photo of
-// their own (upload one in the admin portal and it replaces these). Each category has a few; its
-// products take them in turn, and the first is the category's own picture.
+// fallback photos — NALA's own, used for products without a photo of their own (upload one in the
+// admin portal and it replaces these). Each category has one or more; its products take them in turn,
+// and the first is the category's own picture. Categories with no dish of their own photographed show
+// a laid table instead.
 const photo = (name: string) => `/images/${name}.jpg`;
 const photos: Record<string, string[]> = {
-  "pre-starters": ["stonebeck-gougere", "three-cheeses-oatcake-quince"],
+  "pre-starters": ["nala-table-set-with-water-and-chaat"],
   appetisers: [
-    "devilled-scallop-on-the-shell",
-    "beetroot-smoked-cods-roe",
-    "chicory-pear-walnut-blue",
-    "asparagus-brown-butter-egg",
+    "nala-crispy-prawns-with-dips",
+    "nala-chaat-on-a-dark-table",
+    "nala-mixed-starter-platter",
+    "nala-glazed-bowl-with-herbs",
+    "nala-fritters-with-red-chutney-and-mint-dip",
+    "nala-street-style-chaat-with-pomegranate",
   ],
-  tandoori: [
-    "hand-chopped-beef-tartare-with-a-cured-egg-yolk",
-    "sirloin-five-weeks-bone-marrow",
-    "beef-tartare-oyster-chive",
-  ],
-  seafood: [
-    "turbot-on-the-bone-for-two",
-    "mussels-cider-sea-beet",
-    "grilled-gurnard-green-sauce",
-    "plaice-brown-shrimp-capers",
-  ],
-  chicken: ["wild-garlic-new-potato-curd", "greens-garlic-lemon", "roast-celeriac-hazelnut-stonebeck"],
-  lamb: ["hogget-autumn-greens-anchovy", "potatoes-in-beef-fat"],
-  beef: ["sirloin-five-weeks-bone-marrow", "beef-tartare-oyster-chive"],
-  vegetarian: [
-    "baked-squash-oakley-grain-sage",
-    "peas-broad-beans-mint",
-    "tomatoes-from-the-four-acres-basil",
-    "salad-from-the-four-acres",
-  ],
-  biryanis: ["cracked-grain-brown-butter-herbs", "baked-squash-oakley-grain-sage"],
-  "pub-classics": ["potatoes-in-beef-fat", "stonebeck-one-cut"],
-  "indo-chinese": ["greens-garlic-lemon", "wild-garlic-new-potato-curd"],
-  rice: ["cracked-grain-brown-butter-herbs"],
-  breads: ["oakley-mill-sourdough-cultured-butter"],
-  desserts: [
-    "brown-butter-tart-creme-fraiche",
-    "chocolate-olive-oil-salt",
-    "forced-rhubarb-custard",
-    "damson-ripple-oakley-shortbread",
-  ],
-  "hot-drinks": ["chocolate-olive-oil-salt", "quince-sheeps-yoghurt-oat-crumble"],
+  tandoori: ["nala-grilled-sharing-bowl", "nala-starters-portrait"],
+  seafood: ["nala-crispy-prawns-with-dips", "nala-crispy-rolls-with-chutneys"],
+  chicken: ["nala-glazed-bowl-with-herbs", "nala-grilled-sharing-bowl"],
+  lamb: ["nala-table-of-shared-plates", "nala-plates-on-a-dark-table"],
+  beef: ["nala-table-laid-for-a-feast", "nala-table-of-shared-plates"],
+  vegetarian: ["nala-chaat-on-a-dark-table", "nala-street-style-chaat-with-pomegranate"],
+  biryanis: ["nala-thalassery-biryani-served-at-the-table", "nala-thalassery-biryani-lid-lifted"],
+  "pub-classics": ["nala-burger-and-fries", "nala-burger-and-fries-side"],
+  "indo-chinese": ["nala-noodles-from-above", "nala-noodles-lifted-from-the-bowl"],
+  rice: ["nala-thalassery-biryani-lid-lifted"],
+  breads: ["nala-table-laid-for-dinner-wide"],
+  desserts: ["nala-table-laid-for-dinner-wide"],
+  "hot-drinks": ["nala-gloucestershire-dining-room-portrait"],
 };
 
 const slug = (text: string) =>
