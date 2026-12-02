@@ -1,93 +1,59 @@
 import Image from "next/image";
 import Link from "next/link";
-import { archPath } from "./pattern-paths";
-import BookingButton from "./BookingButton";
+import { secondaryButton } from "./Confirmation";
 
+// The kitchen, full bleed: the copy over the photo's darkened foot, and on desktop a second photo set
+// at a slight angle beside it, with a note on what's cooking.
 export default function Welcome() {
   return (
-    <section className="relative overflow-hidden bg-background">
-      {/* brand horse motif, tone on tone and cropped by the right edge as in the brand book */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-20 bottom-0 aspect-563/551 w-104 bg-forest-night/40 mask-[url(/images/horse-motif.svg)] mask-contain mask-no-repeat sm:-right-28 sm:w-136 lg:-right-40 lg:w-3xl opacity-40"
+    <section className="relative isolate overflow-hidden bg-background">
+      <Image
+        src="/images/chef-plating-a-dish-under-the-pass-lamp.jpg"
+        alt=""
+        fill
+        sizes="100vw"
+        className="-z-10 object-cover object-[40%_50%] motion-safe:animate-settle"
       />
-      <div className="relative container-fill grid items-center gap-16 py-section lg:grid-cols-12 lg:gap-x-10">
-        <div className="relative max-w-104 lg:col-span-5 lg:max-w-none">
-          <svg
-            viewBox="0 0 300 400"
-            preserveAspectRatio="none"
-            aria-hidden
-            data-reveal-outline
-            className="absolute -top-3 -left-3 h-[calc(100%+1.5rem)] w-[calc(100%+1.5rem)] overflow-visible text-gold"
-          >
-            <path d={archPath} fill="none" stroke="currentColor" vectorEffect="non-scaling-stroke" />
-          </svg>
-          {/* the reveal sits on a plain wrapper, since the arch clips the photo itself */}
-          <div data-reveal="image">
-            <div className="relative aspect-3/4 bg-surface [clip-path:url(#welcome-arch)]">
-              <Image
-                src="/images/the-long-oak-table-laid-for-dinner-by-candlelight.jpg"
-                alt="A long oak table laid for dinner by candlelight"
-                fill
-                sizes="(min-width: 1024px) 36vw, (min-width: 640px) 26rem, 92vw"
-                className="object-cover"
-              />
-            </div>
+      {/* the page colour rising over the photo from the bottom, and from the left on desktop, behind the copy;
+          and falling from the top, so the photo fades in out of the section above instead of starting at a hard edge */}
+      <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-background via-background/55 to-background/15" />
+      <div aria-hidden className="absolute inset-0 -z-10 hidden bg-linear-to-r from-background/70 via-transparent to-transparent lg:block" />
+      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-64 bg-linear-to-b from-background via-background/75 to-transparent sm:h-80 lg:h-112" />
+
+      <div className="container-fill grid min-h-[42rem] items-end gap-12 py-section sm:min-h-[48rem] lg:min-h-[max(46rem,100svh)] lg:grid-cols-12 lg:gap-x-10">
+        <div className="lg:col-span-7">
+          <h2 data-reveal="lines" className="text-40 leading-[1.08] text-balance text-ink sm:text-56 lg:text-64">
+            Spices ground at dawn. <em>Dinner when the dal is&nbsp;ready.</em>
+          </h2>
+          <p data-reveal="lines" className="mt-5 max-w-[34rem] text-16 leading-[1.6] text-pretty text-body sm:text-18">
+            In India, food cooked to perfection is still called <em>nala&nbsp;paakam</em>&nbsp;— cooking worthy of King
+            Nala himself. We took his name as a promise, and cook the slow way.
+          </p>
+          <div data-reveal="rise" className="mt-8 flex">
+            <Link href="/about" className={secondaryButton}>
+              Our story
+            </Link>
           </div>
-          <svg aria-hidden className="absolute size-0">
-            <clipPath id="welcome-arch" clipPathUnits="objectBoundingBox">
-              <path d={archPath} transform={`scale(${1 / 300} ${1 / 400})`} />
-            </clipPath>
-          </svg>
         </div>
 
-        <div className="lg:col-span-6 lg:col-start-7">
-          <p data-reveal="rise" className="text-11 font-medium tracking-widest text-gold uppercase">Welcome to NALA</p>
-          {/* type, spacing and buttons follow the hero */}
-          <h2
-            data-reveal="lines"
-            className="mt-4 text-28 leading-[1.25] tracking-[-0.02em] text-balance text-white sm:text-40"
-          >
-            Spices ground at dawn.
-            <br />
-            Dinner when the dal is&nbsp;ready.
-          </h2>
-          <div className="mt-4 max-w-[27rem] space-y-4 text-16 leading-[1.5] text-pretty text-sand">
-            <p data-reveal="lines">
-              In India, food cooked to perfection is still called <em className="text-white">nala&nbsp;paakam</em>
-              &nbsp;— cooking worthy of King Nala himself. We took his name as a promise.
-            </p>
-            <p data-reveal="lines">
-              So we cook the slow way: recipes from India&rsquo;s royal kitchens, a tandoor lit hours before service,
-              and gravies given all the time they need. Come hungry, and stay a while.
-            </p>
-          </div>
-          <div data-reveal="rise" className="mt-7 flex flex-wrap items-center gap-3">
-            <Link
-              href="/about"
-              className="group flex h-11 items-center gap-3 bg-gold px-7 text-12 font-medium tracking-widest whitespace-nowrap text-forest-night uppercase outline-gold transition-colors duration-150 ease-brand hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-4"
-            >
-              Our Story
-              <svg
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.5}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden
-                className="size-4 transition-transform duration-150 ease-brand group-hover:translate-x-0.5"
-              >
-                <path d="M3 8h10M9 4l4 4-4 4" />
-              </svg>
-            </Link>
-            <BookingButton
-              className="flex h-11 items-center border border-gold/50 px-7 text-12 font-medium tracking-widest whitespace-nowrap text-white uppercase outline-gold transition-colors duration-150 ease-brand hover:border-gold hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-4"
-            >
-              Reserve a Table
-            </BookingButton>
-          </div>
-        </div>
+        <figure
+          data-reveal="rise"
+          className="relative hidden aspect-4/5 rotate-2 overflow-hidden rounded-2xl bg-mint shadow-[0_2rem_4rem_-1rem_rgb(0_0_0/0.6)] lg:col-span-4 lg:col-start-9 lg:block lg:self-center"
+        >
+          <Image
+            src="/images/chefs-plating-at-the-pass-under-copper-lamps.jpg"
+            alt="Chefs plating dishes at the pass under copper lamps"
+            fill
+            sizes="30vw"
+            className="object-cover"
+          />
+          <figcaption className="absolute inset-x-4 bottom-4 flex items-center gap-2.5 rounded-full border border-white/40 bg-black/45 px-4 py-2.5 text-14 text-white backdrop-blur-md">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden className="size-3.5 shrink-0 text-green">
+              <path d="M8 0c.4 3.9 2.1 6.6 8 8-5.9 1.4-7.6 4.1-8 8-.4-3.9-2.1-6.6-8-8 5.9-1.4 7.6-4.1 8-8Z" />
+            </svg>
+            The tandoor is lit hours before service
+          </figcaption>
+        </figure>
       </div>
     </section>
   );

@@ -50,28 +50,22 @@ const jsonLd = {
 };
 
 const contactLink =
-  "text-white underline decoration-gold/50 underline-offset-4 transition-colors duration-150 ease-brand hover:text-gold";
+  "text-ink underline decoration-green/40 underline-offset-4 transition-colors duration-150 ease-brand hover:text-green";
 
-// Continues the booking section: same background, no top padding (the booking section's bottom
-// padding is the gap), and the booking box's 60rem width so their edges line up.
-export default function Faq() {
+// By default it continues the section before it (the enquiry form): same background, no top padding
+// (that section's bottom padding is the gap), and the form's 60rem width so their edges line up.
+// `standalone` gives it top padding of its own, for when it follows a different background.
+export default function Faq({ standalone = false }: { standalone?: boolean }) {
   return (
-    <section id="faq" aria-labelledby="faq-title" className="bg-forest-night">
+    <section id="faq" aria-labelledby="faq-title" className="bg-background">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <div className="container-fill pb-section">
+      <div className={`container-fill pb-section ${standalone ? "pt-section" : ""}`}>
         <div className="mx-auto max-w-240">
           <div className="lg:flex lg:items-end lg:justify-between lg:gap-10">
-            <div>
-              <p data-reveal="rise" className="text-11 font-medium tracking-widest text-gold uppercase">Good to know</p>
-              <h2
-                id="faq-title"
-                data-reveal="lines"
-                className="mt-4 text-28 leading-[1.25] tracking-[-0.02em] text-balance text-white sm:text-40"
-              >
-                Questions, answered
-              </h2>
-            </div>
-            <p data-reveal="rise" className="mt-4 max-w-88 text-16 leading-[1.5] text-pretty text-sand lg:mt-0">
+            <h2 id="faq-title" data-reveal="lines" className="text-40 leading-[1.08] text-balance text-ink sm:text-56">
+              Questions, <em>answered</em>
+            </h2>
+            <p data-reveal="rise" className="mt-4 max-w-88 text-16 leading-[1.6] text-pretty text-body lg:mt-0">
               Can&rsquo;t find what you&rsquo;re looking for? Call us on{" "}
               <a href={`tel:${details.phone.replaceAll(" ", "")}`} className={contactLink}>
                 {details.phone}
@@ -85,24 +79,21 @@ export default function Faq() {
           </div>
 
           {/* Native disclosure: keyboard and screen-reader support built in; sharing a name opens one answer at a time. */}
-          <div data-reveal="stagger" className="mt-8 border-b border-gold/20 sm:mt-10">
+          <div data-reveal="stagger" className="mt-10 border-t border-line sm:mt-12">
             {faqs.map(({ question, answer }, i) => (
-              <details key={question} name="faq" open={i === 0} className="group border-t border-gold/20">
-                <summary className="flex cursor-pointer list-none items-center gap-4 py-5 text-white outline-gold transition-colors duration-150 ease-brand hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
-                  <span aria-hidden className="w-8 shrink-0 text-11 font-medium tracking-widest text-white/40 tabular-nums">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <span className="flex-1 font-heading text-18 font-bold text-pretty sm:text-20">{question}</span>
-                  {/* plus that becomes a minus, in a sharp gold box */}
+              <details key={question} name="faq" open={i === 0} className="group border-b border-line">
+                <summary className="flex cursor-pointer list-none items-center gap-6 py-6 text-ink outline-green transition-colors duration-150 ease-brand hover:text-green focus-visible:outline-2 focus-visible:outline-offset-2 sm:py-7 [&::-webkit-details-marker]:hidden">
+                  <span className="flex-1 font-heading text-24 text-pretty sm:text-32">{question}</span>
+                  {/* plus that becomes a minus, in an outlined circle that fills when open */}
                   <span
                     aria-hidden
-                    className="relative flex size-8 shrink-0 items-center justify-center border border-gold/30 text-gold transition-colors duration-150 ease-brand group-open:border-gold"
+                    className="relative flex size-10 shrink-0 items-center justify-center rounded-full border border-line-strong text-ink transition-colors duration-150 ease-brand group-open:border-transparent group-open:bg-primary group-open:text-on-primary"
                   >
-                    <span className="absolute h-px w-3 bg-current" />
-                    <span className="absolute h-3 w-px bg-current transition-transform duration-200 ease-brand group-open:scale-y-0" />
+                    <span className="absolute h-[1.5px] w-3 rounded-full bg-current" />
+                    <span className="absolute h-3 w-[1.5px] rounded-full bg-current transition-transform duration-200 ease-brand group-open:scale-y-0" />
                   </span>
                 </summary>
-                <p className="max-w-144 pb-6 pl-12 text-16 leading-[1.5] text-pretty text-sand sm:pr-12">{answer}</p>
+                <p className="max-w-160 pb-7 text-16 leading-[1.6] text-pretty text-body sm:pr-16">{answer}</p>
               </details>
             ))}
           </div>

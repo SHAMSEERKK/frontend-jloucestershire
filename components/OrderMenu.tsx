@@ -2,16 +2,15 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { addToCart, useCart } from "./cart";
-import { outlineButton } from "./Confirmation";
-import { label } from "./form-styles";
+import { secondaryButton } from "./Confirmation";
 import { Chilli } from "./MenuDish";
 import { currency } from "./menu-data";
 import OrderCategories from "./OrderCategories";
 import { orderCourses, orderSettings, type OrderItem } from "./order-data";
-import OrderDish, { DishArch, type OrderDishData } from "./OrderDish";
+import OrderDish, { type OrderDishData } from "./OrderDish";
+import PageBanner from "./PageBanner";
 import { useRevealReady } from "./RevealController";
 
-const pad = (n: number) => String(n).padStart(2, "0");
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : word.endsWith("sh") ? "es" : "s"}`;
 // £15 rather than £15.00 in a sentence
 const amount = (n: number) => (Number.isInteger(n) ? `£${n}` : currency.format(n));
@@ -40,9 +39,9 @@ const matches = (dish: OrderDishData, words: string[], vegOnly: boolean) =>
   (!vegOnly || dish.vegetarian) && words.every((word) => searchText.get(dish.key)?.includes(word));
 
 /**
- * The order page, below the header: a short opening with the search and a vegetarian filter, the
- * categories as round photos (sticky, the one way round the menu), then each category's dishes as
- * cards you add to the order. `children` follows the dishes (the allergen note).
+ * The order page: a short photo banner with the search and a vegetarian filter, the categories as a row
+ * of pills (sticky, the one way round the menu), then each category's dishes as a clean list you add to
+ * the order from. `children` follows the dishes (the allergen note).
  */
 export default function OrderMenu({ children }: { children?: ReactNode }) {
   const cart = useCart();
@@ -70,13 +69,18 @@ export default function OrderMenu({ children }: { children?: ReactNode }) {
   }));
   const shownCount = courses.reduce((sum, course) => sum + course.shown.length, 0);
 
-  // the categories strip lists only categories with dishes showing (a new list only when that changes)
-  const shownIds = courses.flatMap((course) => (course.shown.length ? course.id : [])).join(" ");
+  // the categories list only categories with dishes showing, with how many (a new list only when that changes)
+  const shownIds = courses.flatMap((course) => (course.shown.length ? `${course.id}:${course.shown.length}` : [])).join(" ");
   const categories = useMemo(() => {
-    const ids = new Set(shownIds.split(" "));
+    const counts = new Map(shownIds.split(" ").map((entry) => entry.split(":") as [string, string]));
     return orderCourses
-      .filter((course) => ids.has(course.id))
-      .map((course) => ({ id: course.id, label: course.short ?? course.name, image: course.image }));
+      .filter((course) => counts.has(course.id))
+      .map((course) => ({
+        id: course.id,
+        label: course.short ?? course.name,
+        image: course.image,
+        count: Number(counts.get(course.id)),
+      }));
   }, [shownIds]);
 
   // Says things out loud for screen readers. Cleared first so the same words twice are read twice.
@@ -110,49 +114,26 @@ export default function OrderMenu({ children }: { children?: ReactNode }) {
         {announcement}
       </p>
 
-      {/* a short opening under the header, over the lotus lattice the inner pages open with */}
-      <section className="relative -mt-header overflow-hidden">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 mask-[linear-gradient(to_bottom,black_30%,transparent)]"
-        >
-          <div className="absolute inset-0 bg-gold/8 pattern-lotus [--pattern-size:3.5rem] sm:[--pattern-size:4rem] lg:[--pattern-size:4.5rem]" />
-        </div>
-        <div className="relative container-fill pt-[calc(var(--spacing-header)+1.5rem)] pb-8 sm:pt-[calc(var(--spacing-header)+2rem)] sm:pb-10 lg:flex lg:items-end lg:justify-between lg:gap-16">
-          <div className="max-w-140">
-            <p data-reveal="rise" className={label}>
-              Delivery
-            </p>
-            <h1 data-reveal="lines" className="mt-3 text-28 leading-[1.25] tracking-[-0.02em] text-balance text-white sm:text-40">
-              Order Online
-            </h1>
-            {/* placeholder — the fee, minimum and payment come from orderSettings, to confirm with NALA */}
-            <p data-reveal="lines" className="mt-3 text-16 leading-[1.5] text-pretty text-sand">
-              The whole menu, cooked to order and brought to your door. Delivery is{" "}
-              {amount(orderSettings.deliveryFee)} on orders of {amount(orderSettings.deliveryMinimum)} or more.{" "}
-              {orderSettings.payment}
-            </p>
-            <p data-reveal="rise" className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-12 text-sand">
-              <span className="flex items-center gap-2">
-                <Chilli className="size-3 text-gold" />
-                Spiced
-              </span>
-              <span className="flex items-center gap-2">
-                <span className="inline-flex text-gold">
-                  <Chilli className="size-3" />
-                  <Chilli className="size-3" />
-                </span>
-                Hot
-              </span>
-              <span className="flex items-center gap-2">
-                <span className="text-11 font-medium tracking-widest text-gold uppercase">Veg</span>
-                Vegetarian
-              </span>
-            </p>
-          </div>
-
-          {/* search and the vegetarian filter */}
-          <div data-reveal="rise" data-reveal-own className="mt-6 lg:mt-0 lg:w-104 lg:shrink-0">
+      {/* placeholder photo — a stand-in from the image library */}
+      <PageBanner
+        image="/images/the-counter-from-the-diners-side-chefs-working-at-the-pass.jpg"
+        page="Order Online"
+        title={
+          <>
+            Order <em>online</em>
+          </>
+        }
+        // placeholder — the fee, minimum and payment come from orderSettings, to confirm with NALA
+        intro={
+          <>
+            The whole menu, cooked to order and brought to your door. Delivery is {amount(orderSettings.deliveryFee)} on
+            orders of {amount(orderSettings.deliveryMinimum)} or more. {orderSettings.payment}
+          </>
+        }
+        size="short"
+        aside={
+          // search and the vegetarian filter
+          <div data-reveal="rise" data-reveal-own className="lg:ml-auto lg:max-w-104">
             <div className="flex gap-2 sm:gap-3">
               <div className="relative min-w-0 flex-1">
                 <label htmlFor={`${id}-search`} className="sr-only">
@@ -163,9 +144,9 @@ export default function OrderMenu({ children }: { children?: ReactNode }) {
                   fill="none"
                   stroke="currentColor"
                   strokeWidth={1.5}
-                  strokeLinecap="square"
+                  strokeLinecap="round"
                   aria-hidden
-                  className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-gold"
+                  className="pointer-events-none absolute top-1/2 left-4 z-10 size-4 -translate-y-1/2 text-subtle"
                 >
                   <circle cx="7" cy="7" r="4.5" />
                   <path d="m10.5 10.5 3.5 3.5" />
@@ -182,7 +163,7 @@ export default function OrderMenu({ children }: { children?: ReactNode }) {
                   placeholder="Search dishes"
                   autoComplete="off"
                   enterKeyHint="search"
-                  className="block h-11 w-full appearance-none border border-white/20 bg-forest-night/40 pr-11 pl-10 text-16 text-white transition-colors duration-150 ease-brand placeholder:text-sand/70 hover:border-white/40 focus:border-gold focus:outline-none lg:text-14 [&::-webkit-search-cancel-button]:hidden"
+                  className="block h-12 w-full appearance-none rounded-full border border-line-strong bg-background/50 pr-12 pl-11 text-16 text-ink backdrop-blur-md transition-colors duration-150 ease-brand placeholder:text-subtle hover:border-subtle focus:border-green focus:bg-background focus:ring-3 focus:ring-green/15 focus:outline-none lg:text-14 [&::-webkit-search-cancel-button]:hidden"
                 />
                 {query && (
                   <button
@@ -192,9 +173,9 @@ export default function OrderMenu({ children }: { children?: ReactNode }) {
                       setQuery("");
                       searchRef.current?.focus();
                     }}
-                    className="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center text-sand outline-gold transition-colors duration-150 ease-brand hover:text-gold focus-visible:outline-2 focus-visible:-outline-offset-2"
+                    className="absolute inset-y-0 right-0 flex w-12 cursor-pointer items-center justify-center rounded-full text-body outline-green transition-colors duration-150 ease-brand hover:text-green focus-visible:outline-2 focus-visible:-outline-offset-2"
                   >
-                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="square" aria-hidden className="size-3.5">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" aria-hidden className="size-3.5">
                       <path d="m4 4 8 8M12 4l-8 8" />
                     </svg>
                   </button>
@@ -207,32 +188,51 @@ export default function OrderMenu({ children }: { children?: ReactNode }) {
                   refine();
                   setVegOnly(!vegOnly);
                 }}
-                className="group flex h-11 shrink-0 cursor-pointer items-center gap-2.5 border border-white/20 bg-forest-night/40 px-4 text-14 text-white outline-gold transition-colors duration-150 ease-brand hover:border-gold focus-visible:outline-2 focus-visible:outline-offset-2 aria-pressed:border-gold aria-pressed:bg-gold aria-pressed:text-forest-night sm:px-5"
+                className="group flex h-12 shrink-0 cursor-pointer items-center gap-2.5 rounded-full border border-line-strong bg-background/50 px-4 text-14 font-medium text-ink outline-green backdrop-blur-md transition-colors duration-150 ease-brand hover:border-subtle focus-visible:outline-2 focus-visible:outline-offset-2 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-on-primary sm:px-5"
               >
-                <span aria-hidden className="size-1.5 rotate-45 bg-gold group-aria-pressed:bg-forest-night" />
+                <span aria-hidden className="size-1.5 rounded-full bg-green group-aria-pressed:bg-on-primary" />
                 Vegetarian
               </button>
             </div>
           </div>
-        </div>
-      </section>
+        }
+      >
+        <p data-reveal="rise" className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-12 text-body">
+          <span className="flex items-center gap-2">
+            <Chilli className="size-3 text-green" />
+            Spiced
+          </span>
+          <span className="flex items-center gap-2">
+            <span className="inline-flex text-green">
+              <Chilli className="size-3" />
+              <Chilli className="size-3" />
+            </span>
+            Hot
+          </span>
+          <span className="flex items-center gap-2">
+            <span className="text-12 font-medium tracking-widest text-green uppercase">Veg</span>
+            Vegetarian
+          </span>
+        </p>
+      </PageBanner>
 
-      {/* the strip sticks for as long as this wrapper is under the header */}
-      <div className="pb-section">
+      {/* the categories stick for as long as this wrapper is under the header: a bar above the dishes on
+          phones and tablets, a list beside them on desktop */}
+      <div className="container-fill pb-section lg:grid lg:grid-cols-12 lg:gap-x-10 lg:pt-12">
         {categories.length > 0 && <OrderCategories items={categories} />}
 
-        {/* a flow root, so the strip's bottom margin can't collapse into the margins inside */}
-        <div className="container-fill flow-root">
+        {/* a flow root, so margins inside can't collapse through it */}
+        <div className="flow-root lg:col-span-9">
           {filtering && (
-            <div className="mt-6 flex items-baseline justify-between gap-4 text-14 text-sand">
+            <div className="mt-6 flex items-baseline justify-between gap-4 text-14 text-body">
               <p className="tabular-nums">
                 {shownCount} of {plural(allDishes, "dish")}
-                {vegOnly && <span className="text-sand/70"> · vegetarian and vegan</span>}
+                {vegOnly && <span className="text-subtle"> · vegetarian and vegan</span>}
               </p>
               <button
                 type="button"
                 onClick={clearAll}
-                className="-my-2.5 inline-flex h-10 shrink-0 cursor-pointer items-center text-white underline decoration-gold/50 underline-offset-4 outline-gold transition-colors duration-150 ease-brand hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="-my-2.5 inline-flex h-10 shrink-0 cursor-pointer items-center text-ink underline decoration-green/40 underline-offset-4 outline-green transition-colors duration-150 ease-brand hover:text-green focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 Show all
               </button>
@@ -240,21 +240,20 @@ export default function OrderMenu({ children }: { children?: ReactNode }) {
           )}
 
           {filtering && !shownCount && (
-            <div className="mt-8 border border-gold/20 px-6 py-12 text-center">
-              <span aria-hidden className="mx-auto block size-1.5 rotate-45 bg-gold" />
-              <p className="mt-5 font-heading text-22 text-white">No dishes match</p>
-              <p className="mx-auto mt-2 max-w-88 text-14 text-pretty text-sand">
+            <div className="mt-8 rounded-3xl border border-line-strong px-6 py-12 text-center">
+              <p className="font-heading text-32 text-ink">No dishes match</p>
+              <p className="mx-auto mt-2 max-w-88 text-14 text-pretty text-body">
                 {query.trim() ? <>Nothing on the menu matches &ldquo;{query.trim()}&rdquo;</> : "Nothing matches"}
                 {vegOnly && query.trim() ? " among the vegetarian dishes" : ""}. Try another word, or see everything.
               </p>
-              <button type="button" onClick={clearAll} className={`${outlineButton} mx-auto mt-6 cursor-pointer`}>
+              <button type="button" onClick={clearAll} className={`${secondaryButton} mx-auto mt-6 cursor-pointer`}>
                 Show all dishes
               </button>
             </div>
           )}
 
           {/* hidden categories keep their place (and id), so the category links still find them */}
-          <div className="mt-10 flex flex-col gap-14 sm:mt-12 sm:gap-20">
+          <div className="mt-10 flex flex-col gap-14 sm:mt-14 sm:gap-20 lg:mt-0">
             {courses.map((course, i) => (
               // scroll margins clear the compact header and the stuck categories strip under it
               <section
@@ -262,30 +261,23 @@ export default function OrderMenu({ children }: { children?: ReactNode }) {
                 id={course.id}
                 hidden={!course.shown.length}
                 aria-labelledby={`${course.id}-name`}
-                className="scroll-mt-[calc(var(--spacing-header-compact)+7rem)]"
+                className="scroll-mt-[calc(var(--spacing-header-compact)+6rem)] lg:scroll-mt-[calc(var(--spacing-header-compact)+2rem)]"
               >
-                <div className="relative mb-6 flex items-end justify-between gap-6 pb-4 sm:mb-8">
-                  <div>
-                    <p data-reveal="rise" className="text-11 font-medium tracking-widest text-gold tabular-nums">
-                      {pad(i + 1)}
-                    </p>
-                    {/* takes focus when its category is chosen in the strip */}
-                    <h2
-                      id={`${course.id}-name`}
-                      data-reveal="lines"
-                      tabIndex={-1}
-                      className="mt-2 text-28 leading-[1.25] tracking-[-0.02em] text-balance text-white outline-none sm:text-32"
-                    >
-                      {course.name}
-                    </h2>
-                  </div>
-                  <p data-reveal="rise" className="shrink-0 pb-1 text-14 text-sand tabular-nums">
+                <div className="mb-6 flex items-end justify-between gap-6 sm:mb-8">
+                  {/* takes focus when its category is chosen in the bar */}
+                  <h2
+                    id={`${course.id}-name`}
+                    data-reveal="lines"
+                    tabIndex={-1}
+                    className="text-36 leading-[1.1] text-balance text-ink outline-none sm:text-44"
+                  >
+                    {course.name}
+                  </h2>
+                  <p data-reveal="rise" className="shrink-0 pb-1.5 text-14 text-subtle tabular-nums">
                     {plural(course.shown.length, "dish")}
                   </p>
-                  {/* the gold rule under the heading, drawn from the left as the category comes into view */}
-                  <span data-reveal="rule" aria-hidden className="absolute inset-x-0 bottom-0 h-px bg-gold/20" />
                 </div>
-                <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4">
+                <ul className="grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
                   {course.shown.map((dish, index) => (
                     <OrderDish
                       key={dish.key}
@@ -305,7 +297,6 @@ export default function OrderMenu({ children }: { children?: ReactNode }) {
           {children && <div className="mt-16 sm:mt-20">{children}</div>}
         </div>
       </div>
-      <DishArch />
     </>
   );
 }

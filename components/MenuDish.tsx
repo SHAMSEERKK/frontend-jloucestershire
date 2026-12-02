@@ -3,7 +3,7 @@ import { currency, type Dish } from "./menu-data";
 const dietLabel = { veg: "Veg", vegan: "Vegan" };
 const spiceLabel = { 1: "Spiced", 2: "Hot" };
 
-const priceText = "shrink-0 text-16 font-medium tracking-wide text-white tabular-nums sm:text-18";
+const priceText = "shrink-0 text-16 font-medium text-ink tabular-nums";
 
 // A chilli, as the printed menu marks spiced dishes.
 export function Chilli({ className }: { className?: string }) {
@@ -26,7 +26,7 @@ export function Chilli({ className }: { className?: string }) {
 function Leader() {
   return (
     <span aria-hidden className="relative inline-block">
-      <span className="absolute bottom-0 left-3 w-screen border-b border-dotted border-gold/50" />
+      <span className="absolute bottom-0 left-3 w-screen border-b border-dotted border-line-strong" />
     </span>
   );
 }
@@ -38,12 +38,12 @@ export default function MenuDish({ dish, level = 3 }: { dish: Dish; level?: 3 | 
   const { price } = dish;
 
   return (
-    <li className="border-t border-border py-5 sm:py-6">
+    <li className="border-t border-line py-5 sm:py-6">
       <div className="flex items-baseline-last gap-4">
-        <Heading className="min-w-0 flex-1 overflow-x-clip text-20 text-white sm:text-22">
+        <Heading className="min-w-0 flex-1 overflow-x-clip text-24 text-ink">
           {dish.name}
           {(dish.diet || dish.spice) && (
-            <span className="ml-2.5 inline-flex items-center gap-2 font-sans text-11 font-medium tracking-widest text-gold uppercase">
+            <span className="ml-2.5 inline-flex items-center gap-2 font-sans text-12 font-medium tracking-widest text-green uppercase">
               {dish.diet && <span>{dietLabel[dish.diet]}</span>}
               {dish.spice && (
                 <span role="img" aria-label={spiceLabel[dish.spice]} className="inline-flex">
@@ -62,7 +62,7 @@ export default function MenuDish({ dish, level = 3 }: { dish: Dish; level?: 3 | 
         <ul className="mt-2">
           {price.map((option) => (
             <li key={option.choice} className="flex items-baseline-last gap-4 py-0.5">
-              <span className="min-w-0 flex-1 overflow-x-clip text-16 text-sand">
+              <span className="min-w-0 flex-1 overflow-x-clip text-16 text-body">
                 {option.choice}
                 <Leader />
               </span>
@@ -72,7 +72,7 @@ export default function MenuDish({ dish, level = 3 }: { dish: Dish; level?: 3 | 
         </ul>
       )}
       {dish.description && (
-        <p className="mt-2 max-w-lg text-16 leading-[1.5] text-pretty text-sand">{dish.description}</p>
+        <p className="mt-1.5 max-w-lg text-15 leading-[1.55] text-pretty text-body">{dish.description}</p>
       )}
     </li>
   );

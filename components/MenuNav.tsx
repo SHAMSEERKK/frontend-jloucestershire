@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "re
 
 type Item = { id: string; label: string };
 
-// Course navigation for the menu page. Phones and tablets: a bar that sticks under the header
+// Course navigation for the menu page, as pills. Phones and tablets: a bar that sticks under the header
 // and scrolls sideways. Desktop: a sticky sidebar, with `children` below the list. The course
 // in view is marked as you scroll. While it is stuck and the menu is under the header, a solid
 // band fills in behind the transparent header so the dishes (and the course links, as the
@@ -86,7 +86,7 @@ export default function MenuNav({ items, children }: { items: Item[]; children?:
     >
       <ul
         ref={listRef}
-        className="relative flex gap-7 overflow-x-auto scrollbar-none px-4 sm:px-10 mask-[linear-gradient(to_right,transparent,black_1rem,black_calc(100%-1rem),transparent)] lg:flex-col lg:gap-0 lg:overflow-visible lg:px-0 lg:mask-none"
+        className="relative flex gap-1.5 overflow-x-auto scrollbar-none px-4 py-3 sm:px-10 lg:-ml-4 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0 lg:py-0"
       >
         {items.map((item) => (
           <li key={item.id} className="shrink-0">
@@ -94,13 +94,8 @@ export default function MenuNav({ items, children }: { items: Item[]; children?:
               href={`#${item.id}`}
               aria-current={active === item.id ? "true" : undefined}
               onClick={(event) => jump(event, item.id)}
-              className="group flex items-center gap-3 border-b border-transparent py-4 text-11 font-medium tracking-widest whitespace-nowrap text-sand uppercase outline-gold transition-colors duration-150 ease-brand hover:text-white focus-visible:outline-2 aria-[current]:border-gold aria-[current]:text-gold lg:border-0 lg:py-2"
+              className="flex items-center rounded-full px-4 py-2 text-14 font-medium whitespace-nowrap text-body outline-green transition-colors duration-150 ease-brand hover:bg-mint hover:text-ink focus-visible:outline-2 aria-[current]:bg-green aria-[current]:text-white lg:py-2.5 lg:aria-[current]:bg-mint lg:aria-[current]:text-green"
             >
-              {/* desktop: a gold diamond marks the course in view */}
-              <span
-                aria-hidden
-                className="hidden size-1.5 rotate-45 bg-gold opacity-0 transition-opacity duration-150 ease-brand group-aria-[current]:opacity-100 lg:block"
-              />
               {item.label}
             </a>
           </li>

@@ -14,13 +14,12 @@ import {
   type ReactNode,
 } from "react";
 import { removeFromCart, useCart } from "./cart";
-import { Arrow, goldButton, outlineButton } from "./Confirmation";
-import { DishThumb, ThumbArch } from "./DishThumb";
-import FloatingCart, { itemCount } from "./FloatingCart";
+import { Arrow, primaryButton, secondaryButton } from "./Confirmation";
+import DishThumb from "./DishThumb";
+import FloatingCart, { BagIcon, itemCount } from "./FloatingCart";
 import { label } from "./form-styles";
 import { currency } from "./menu-data";
 import { checkoutPath, itemLabel, orderPath, orderSettings } from "./order-data";
-import { lotusPaths, lotusViewBox } from "./pattern-paths";
 import QuantityStepper from "./QuantityStepper";
 
 const OpenCartContext = createContext<() => void>(() => {});
@@ -31,25 +30,25 @@ export const useOpenCart = () => useContext(OpenCartContext);
 // £15 rather than £15.00 in a sentence
 const amount = (n: number) => (Number.isInteger(n) ? `£${n}` : currency.format(n));
 
-// What delivery costs and how guests pay, and, below the minimum, how much more it takes: a gold
-// hairline fills toward the minimum as dishes are added.
+// What delivery costs and how guests pay, and, below the minimum, how much more it takes: a green
+// bar fills toward the minimum as dishes are added.
 function DeliveryNote({ subtotal }: { subtotal: number }) {
   const short = Math.round((orderSettings.deliveryMinimum - subtotal) * 100) / 100;
   return (
-    <div className="mt-1.5 text-14 leading-[1.5] text-pretty text-sand">
+    <div className="mt-1.5 text-14 leading-[1.5] text-pretty text-body">
       <p>
         Delivery {amount(orderSettings.deliveryFee)} · minimum order {amount(orderSettings.deliveryMinimum)}
       </p>
-      <p className="text-sand/80">{orderSettings.payment}</p>
+      <p className="text-subtle">{orderSettings.payment}</p>
       {short > 0 && (
         <div className="mt-3">
-          <p className="flex items-center gap-2.5 text-white">
-            <span aria-hidden className="size-1.5 shrink-0 rotate-45 bg-gold" />
+          <p className="flex items-center gap-2.5 text-ink">
+            <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-green" />
             Add {currency.format(short)} more to reach the minimum.
           </p>
-          <div aria-hidden className="mt-2.5 h-px bg-gold/20">
+          <div aria-hidden className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-mint">
             <div
-              className="h-full bg-gold transition-[width] duration-300 ease-brand motion-reduce:transition-none"
+              className="h-full rounded-full bg-green transition-[width] duration-300 ease-brand motion-reduce:transition-none"
               style={{ width: `${(subtotal / orderSettings.deliveryMinimum) * 100}%` }}
             />
           </div>
@@ -59,22 +58,12 @@ function DeliveryNote({ subtotal }: { subtotal: number }) {
   );
 }
 
-const thumbClip = "cart-thumb-arch";
-
-// A lotus between gold rules and diamonds, for the empty cart.
-function Ornament() {
+// A bag in a soft green circle, for the empty cart.
+function EmptyIcon() {
   return (
-    <div aria-hidden className="flex items-center gap-3">
-      <span className="h-px w-10 bg-gold/40" />
-      <span className="size-1.5 rotate-45 bg-gold" />
-      <svg viewBox={lotusViewBox} className="w-9 fill-gold">
-        {lotusPaths.map((d, i) => (
-          <path key={i} d={d} />
-        ))}
-      </svg>
-      <span className="size-1.5 rotate-45 bg-gold" />
-      <span className="h-px w-10 bg-gold/40" />
-    </div>
+    <span aria-hidden className="flex size-16 items-center justify-center rounded-full bg-mint text-green">
+      <BagIcon className="size-7" />
+    </span>
   );
 }
 
@@ -146,8 +135,6 @@ export default function CartDrawer({ children }: { children: ReactNode }) {
       <Suspense fallback={null}>
         <CloseOnNavigate close={close} />
       </Suspense>
-      {/* outside the dialog, which is display: none while closed */}
-      <ThumbArch id={thumbClip} />
       <dialog
         ref={dialog}
         aria-labelledby="cart-title"
@@ -157,28 +144,28 @@ export default function CartDrawer({ children }: { children: ReactNode }) {
         onClick={(e) => {
           if (pressedBackdrop.current && e.target === e.currentTarget) close();
         }}
-        className="inset-y-0 right-0 left-auto m-0 h-dvh max-h-dvh w-full max-w-full overflow-hidden border-gold/40 bg-forest-night p-0 text-white translate-x-full transition-[translate,display,overlay] transition-discrete duration-300 ease-brand backdrop:bg-forest-night/80 backdrop:backdrop-blur-xs open:translate-x-0 starting:open:translate-x-full motion-reduce:transition-none sm:max-w-md sm:border-l"
+        className="inset-y-0 right-0 left-auto m-0 h-dvh max-h-dvh w-full max-w-full overflow-hidden bg-background p-0 text-ink translate-x-full transition-[translate,display,overlay] transition-discrete duration-300 ease-brand backdrop:bg-ink/40 backdrop:backdrop-blur-xs open:translate-x-0 starting:open:translate-x-full motion-reduce:transition-none sm:max-w-md sm:rounded-l-3xl"
       >
         <div className="flex h-full flex-col">
-          <div className="flex shrink-0 items-start justify-between gap-4 border-b border-gold/20 px-5 pt-6 pb-5 sm:px-7 sm:pt-7">
+          <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-5 pt-6 pb-5 sm:px-7 sm:pt-7">
             <div className="min-w-0">
               <p className={label}>Online Order</p>
               <h2
                 ref={heading}
                 id="cart-title"
                 tabIndex={-1}
-                className="mt-2 text-28 leading-[1.25] tracking-[-0.02em] text-white focus:outline-none sm:text-32"
+                className="mt-2 text-40 leading-[1.1] text-ink focus:outline-none"
               >
                 Your Order
               </h2>
               {/* the line holds its place until the browser's cart has been read */}
-              <p className="mt-1 h-[1.5em] text-14 text-sand tabular-nums">{ready && count > 0 && itemCount(count)}</p>
+              <p className="mt-1 h-[1.5em] text-14 text-body tabular-nums">{ready && count > 0 && itemCount(count)}</p>
             </div>
             <button
               type="button"
               aria-label="Close your order"
               onClick={close}
-              className="flex size-10 shrink-0 cursor-pointer items-center justify-center border border-gold/40 text-white outline-gold transition-colors duration-150 ease-brand hover:border-gold hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-mint text-ink outline-green transition-colors duration-150 ease-brand hover:bg-mint-strong focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" aria-hidden className="size-4">
                 <path d="m4 4 8 8M12 4l-8 8" />
@@ -190,22 +177,22 @@ export default function CartDrawer({ children }: { children: ReactNode }) {
             {!ready ? null : lines.length ? (
               <ul>
                 {lines.map(({ item, quantity, total }) => (
-                  <li key={item.key} className="flex gap-4 border-b border-gold/15 py-5 last:border-b-0">
+                  <li key={item.key} className="flex gap-4 border-b border-line py-5 last:border-b-0">
                     {/* in from the left by the outline's overhang */}
-                    <DishThumb src={item.image} clip={thumbClip} className="mt-1 ml-1 w-14 sm:w-16" />
+                    <DishThumb src={item.image} className="w-14 sm:w-16" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-4">
-                        <h3 className="min-w-0 text-18 leading-snug text-pretty text-white">{itemLabel(item)}</h3>
-                        <p className="shrink-0 text-16 font-medium text-white tabular-nums">{currency.format(total)}</p>
+                        <h3 className="min-w-0 text-22 leading-snug text-pretty text-ink">{itemLabel(item)}</h3>
+                        <p className="shrink-0 text-16 font-medium text-ink tabular-nums">{currency.format(total)}</p>
                       </div>
-                      <p className="mt-0.5 text-14 text-sand/80 tabular-nums">{currency.format(item.price)} each</p>
+                      <p className="mt-0.5 text-14 text-subtle tabular-nums">{currency.format(item.price)} each</p>
                       <div className="mt-3 flex items-center justify-between gap-4">
                         <QuantityStepper itemKey={item.key} quantity={quantity} label={itemLabel(item)} />
                         <button
                           type="button"
                           aria-label={`Remove ${itemLabel(item)} from your order`}
                           onClick={() => removeFromCart(item.key)}
-                          className="-mr-2 flex h-10 cursor-pointer items-center px-2 text-12 font-medium tracking-widest text-sand/80 uppercase underline-offset-4 outline-gold transition-colors duration-150 ease-brand hover:text-gold hover:underline focus-visible:outline-2"
+                          className="-mr-2 flex h-10 cursor-pointer items-center rounded-full px-3 text-14 text-subtle underline-offset-4 outline-green transition-colors duration-150 ease-brand hover:text-green hover:underline focus-visible:outline-2"
                         >
                           Remove
                         </button>
@@ -216,12 +203,12 @@ export default function CartDrawer({ children }: { children: ReactNode }) {
               </ul>
             ) : (
               <div className="flex min-h-full flex-col items-center justify-center py-12 text-center">
-                <Ornament />
-                <h3 className="mt-6 text-24 text-white">Your order is empty</h3>
-                <p className="mt-2 max-w-72 text-16 leading-[1.5] text-pretty text-sand">
+                <EmptyIcon />
+                <h3 className="mt-6 text-32 text-ink">Your order is empty</h3>
+                <p className="mt-2 max-w-72 text-16 leading-[1.5] text-pretty text-body">
                   Pick a few dishes from the menu and we&rsquo;ll cook them fresh for you.
                 </p>
-                <Link href={orderPath} onClick={browse} className={`${goldButton} mt-7`}>
+                <Link href={orderPath} onClick={browse} className={`${primaryButton} mt-7`}>
                   Order Online
                   <Arrow />
                 </Link>
@@ -230,18 +217,18 @@ export default function CartDrawer({ children }: { children: ReactNode }) {
           </div>
 
           {ready && lines.length > 0 && (
-            <div className="shrink-0 border-t border-gold/30 px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-7 sm:pb-7">
+            <div className="shrink-0 border-t border-line px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-7 sm:pb-7">
               <div className="flex items-baseline justify-between gap-4">
                 <p className={label}>Subtotal</p>
-                <p className="text-20 font-medium text-white tabular-nums">{currency.format(subtotal)}</p>
+                <p className="text-20 font-medium text-ink tabular-nums">{currency.format(subtotal)}</p>
               </div>
               <DeliveryNote subtotal={subtotal} />
               <div className="mt-5 grid gap-2.5">
-                <Link href={checkoutPath} onClick={close} className={`${goldButton} w-full justify-center`}>
+                <Link href={checkoutPath} onClick={close} className={`${primaryButton} w-full justify-center`}>
                   Checkout
                   <Arrow />
                 </Link>
-                <Link href={orderPath} onClick={browse} className={`${outlineButton} w-full justify-center`}>
+                <Link href={orderPath} onClick={browse} className={`${secondaryButton} w-full justify-center`}>
                   Add more dishes
                 </Link>
               </div>

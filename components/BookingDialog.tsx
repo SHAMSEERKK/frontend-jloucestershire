@@ -34,15 +34,14 @@ export default function BookingDialog({ children }: { children: ReactNode }) {
         onClick={(e) => {
           if (pressedBackdrop.current && e.target === e.currentTarget) dialog.current?.close();
         }}
-        className="m-auto max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] max-w-[calc(60rem+0.75rem)] overflow-y-auto overscroll-contain bg-forest-night p-0 text-white opacity-0 transition-[opacity,translate,display,overlay] transition-discrete duration-300 ease-brand backdrop:bg-forest-night/85 backdrop:backdrop-blur-xs open:translate-y-0 open:opacity-100 starting:open:translate-y-3 starting:open:opacity-0 motion-reduce:transition-none"
+        className="m-auto max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] max-w-240 overflow-y-auto overscroll-contain rounded-3xl bg-mint p-0 text-ink opacity-0 transition-[opacity,translate,display,overlay] transition-discrete duration-300 ease-brand backdrop:bg-ink/40 backdrop:backdrop-blur-xs open:translate-y-0 open:opacity-100 starting:open:translate-y-3 starting:open:opacity-0 motion-reduce:transition-none"
       >
-        {/* room for the frame's corner diamonds, which sit just outside the border */}
-        <div className="relative p-1.5">
+        <div className="relative">
           <button
             type="button"
             aria-label="Close booking"
             onClick={() => dialog.current?.close()}
-            className="absolute top-4 right-4 z-10 flex size-10 cursor-pointer items-center justify-center border border-gold/40 bg-forest-night text-white outline-gold transition-colors duration-150 ease-brand hover:border-gold hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="absolute top-4 right-4 z-10 flex size-10 cursor-pointer items-center justify-center rounded-full bg-card text-ink outline-green transition-colors duration-150 ease-brand hover:bg-primary hover:text-on-primary focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" aria-hidden className="size-4">
               <path d="m4 4 8 8M12 4l-8 8" />
@@ -53,15 +52,15 @@ export default function BookingDialog({ children }: { children: ReactNode }) {
             intro={
               <>
                 <div>
-                  <p className="text-11 font-medium tracking-widest text-gold uppercase">Reservations</p>
+                  <p className="text-12 font-medium tracking-widest text-green uppercase">Reservations</p>
                   <h2
                     id="booking-dialog-title"
-                    className="mt-4 text-28 leading-[1.25] tracking-[-0.02em] text-balance text-white sm:text-40"
+                    className="mt-4 text-36 leading-[1.1] text-balance text-ink sm:text-48"
                   >
                     Reserve a Table
                   </h2>
                 </div>
-                <p className="mt-4 max-w-88 text-16 leading-[1.5] text-pretty text-sand lg:mt-0 lg:mr-14">
+                <p className="mt-4 max-w-88 text-16 leading-[1.5] text-pretty text-body lg:mt-0 lg:mr-14">
                   Choose a date and time, leave your name and number, and we&rsquo;ll call to confirm your table.
                 </p>
               </>

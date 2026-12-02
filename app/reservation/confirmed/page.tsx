@@ -10,8 +10,9 @@ export const metadata: Metadata = {
 
 export default function ReservationConfirmed() {
   return (
-    <main>
-      <PageCover>
+    <main data-dark-hero>
+      {/* placeholder photo — a stand-in from the image library */}
+      <PageCover image="/images/the-dining-room-laid-for-dinner-beside-tall-windows.jpg">
         <BookingConfirmation />
       </PageCover>
     </main>

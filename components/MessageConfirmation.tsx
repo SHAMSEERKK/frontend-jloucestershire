@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Confirmation, { Arrow, CallUs, ConfirmationPending, goldButton, outlineButton } from "./Confirmation";
+import Confirmation, { Arrow, CallUs, ConfirmationPending, primaryButton, secondaryButton } from "./Confirmation";
 import { messageHandoff } from "./enquiry-message";
 import { useHandoff } from "./handoff";
 
@@ -24,11 +24,11 @@ export default function MessageConfirmation() {
         }
         actions={
           <>
-            <Link href="/contact#enquiry" className={goldButton}>
+            <Link href="/contact#enquiry" className={primaryButton}>
               Send a Message
               <Arrow />
             </Link>
-            <Link href="/" className={outlineButton}>
+            <Link href="/" className={secondaryButton}>
               Back to Home
             </Link>
           </>
@@ -52,23 +52,23 @@ export default function MessageConfirmation() {
       rows={rows}
       actions={
         <>
-          <Link href="/menu" className={goldButton}>
+          <Link href="/menu" className={primaryButton}>
             View the Menu
             <Arrow />
           </Link>
-          <Link href="/" className={outlineButton}>
+          <Link href="/" className={secondaryButton}>
             Back to Home
           </Link>
         </>
       }
     >
       <div data-reveal="rise" className="mt-6 text-left">
-        <p className="text-11 font-medium tracking-widest text-sand/70 uppercase">Your message</p>
-        <blockquote className="mt-3 border-l border-gold/40 pl-4 text-16 leading-[1.5] text-pretty break-words whitespace-pre-line text-sand">
+        <p className="px-1 text-12 font-medium tracking-widest text-subtle uppercase">Your message</p>
+        <blockquote className="mt-3 rounded-2xl bg-card px-5 py-4 text-16 leading-[1.5] text-pretty break-words whitespace-pre-line text-body">
           {message.message}
         </blockquote>
       </div>
-      <p data-reveal="rise" className="mt-6 text-14 text-pretty text-sand">
+      <p data-reveal="rise" className="mt-6 text-14 text-pretty text-body">
         If it&rsquo;s urgent, call us on <CallUs />.
       </p>
     </Confirmation>

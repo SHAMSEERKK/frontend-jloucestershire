@@ -15,16 +15,10 @@ gsap.registerPlugin(SplitText);
  *                          baseline (headings, short copy)
  *   data-reveal="rise"     fades up, 24–60px by its size (paragraphs, labels, buttons, cards)
  *   data-reveal="drop"     fades down from 28px (header items)
- *   data-reveal="image"    parts like palace doors from its vertical centre line while the photo inside
- *                          warms from dim and settles from a zoom; put it on a plain wrapper, never on an
- *                          element with its own mask
- *   data-reveal-outline    on a photo's gold outline <svg> (a sibling of its data-reveal="image"): the
- *                          line draws itself in time with the photo, from the arch's apex down both sides
+ *   data-reveal="image"    fades in while the photo inside settles from a slight zoom (on a photo's frame)
  *   data-reveal="stagger"  its direct children rise one after another (lists, grids)
- *   data-reveal="card"     a card rises in while its border draws itself (from the top centre, down both
- *                          sides, closing along the bottom) and its photo opens like the image reveal:
- *                          mark the photo's plain wrapper data-card-photo and its gold outline <svg>
- *                          data-card-outline. Cards in view together follow each other closely
+ *   data-reveal="card"     a card rises in and its photo settles like the image reveal: mark the photo's
+ *                          frame data-card-photo. Cards in view together follow each other closely
  *   data-reveal="rule"     a thin line (an empty element with a background) that draws from left to right,
  *                          alongside whatever comes after it rather than holding it back
  *   data-reveal-own        starts as soon as it comes into view, without waiting for the elements before
@@ -33,7 +27,7 @@ gsap.registerPlugin(SplitText);
  *                          pages people use rather than read
  *   data-reveal-quick      on a wrapper: cards inside just fade up (for cards shown again by a filter)
  *   data-reveal-wait       on a wrapper whose page renders on the client: nothing inside reveals until the
- *                          page calls useRevealReady(), so the text splits and frame strips never touch DOM
+ *                          page calls useRevealReady(), so the text splits never touch DOM
  *                          React hasn't finished hydrating (a tap mid-hydration would otherwise make React
  *                          rebuild the page)
  *   data-reveal-delay="0.2"  optional extra delay, in seconds
@@ -67,154 +61,24 @@ const drop = 28; // px travelled by header items
 const travel = (el: Element) => Math.round(Math.min(rise, Math.max(minRise, (el as HTMLElement).offsetHeight * 0.6)));
 const settle = "opacity,visibility,transform";
 
-// Photos open like this; their gold outlines and card borders draw in time with them. Brisk pages open
-// them quickly from the start (an out ease), so the photo reads as soon as the card's words do.
-const doorsAt = (pace: number) => (pace < 1 ? { duration: 0.8, ease: "power3.out" } : { duration: 1.6, ease: "power3.inOut" });
-const thread = "color-mix(in srgb, var(--color-gold) 60%, transparent)"; // card borders while they draw
-
-// the gold outline drawn around a revealed photo, if it has one
-const outlineOf = (el: Element) => el.parentElement?.querySelector<SVGSVGElement>(":scope > [data-reveal-outline]");
+// Photos fade in; brisk pages bring them in quickly, so the photo reads as soon as the card's words do.
+const photoAt = (pace: number) => (pace < 1 ? { duration: 0.6, ease: "power2.out" } : { duration: 1.2, ease: "power2.out" });
 
 // how much faster things play inside a brisk wrapper (1 elsewhere)
 const paceOf = (el: Element) => (el.closest('[data-reveal-pace="brisk"]') ? brisk : 1);
 
-// Shows an element straight away, without animating (with its photo outline, if any).
+// Shows an element straight away, without animating.
 function showNow(el: Element) {
   el.setAttribute("data-revealed", "");
-  outlineOf(el)?.setAttribute("data-revealed", "");
 }
 
-// Draws a photo's outline from the arch's apex down both sides at the same speed, then along the
-// base. The outlines are non-scaling strokes on stretched SVGs, so lengths are measured on screen.
-// Measuring a path is slow (each point is a layout-free but costly call), and every card on a page shares
-// one arch at one size, so each shape is measured once per on-screen scale.
-const measured = new Map<string, { total: number; apex: number }>();
-
-function measure(path: SVGPathElement, matrix: DOMMatrix) {
-  const key = `${path.getAttribute("d")}|${matrix.a.toFixed(3)}|${matrix.d.toFixed(3)}`;
-  const known = measured.get(key);
-  if (known) return known;
-  const length = path.getTotalLength();
-  let total = 0;
-  let apex = 0;
-  let top = Infinity;
-  let prev: DOMPoint | undefined;
-  for (let i = 0; i <= 120; i++) {
-    const point = path.getPointAtLength((length * i) / 120);
-    const onScreen = new DOMPoint(point.x, point.y).matrixTransform(matrix);
-    if (prev) total += Math.hypot(onScreen.x - prev.x, onScreen.y - prev.y);
-    if (point.y < top) [top, apex] = [point.y, total];
-    prev = onScreen;
-  }
-  const result = { total, apex };
-  measured.set(key, result);
-  return result;
-}
-
-function drawOutline(svg: SVGSVGElement, delay: number, pace = 1) {
-  const path = svg.querySelector("path");
-  const matrix = path?.getScreenCTM();
-  if (!path || !matrix) return void svg.setAttribute("data-revealed", "");
-  const { total, apex } = measure(path, matrix);
-  // one visible stretch of line, from `from` to `to` along the path
-  const state = { drawn: 0 };
-  const draw = () => {
-    const to = apex + state.drawn;
-    const from = Math.max(0, apex - state.drawn);
-    path.style.strokeDasharray = `0 ${from} ${to - from} ${total}`;
-  };
-  draw();
-  svg.setAttribute("data-revealed", "");
-  gsap.to(state, {
-    drawn: total - apex,
-    ...doorsAt(pace),
-    delay,
-    onUpdate: draw,
-    onComplete: () => void (path.style.strokeDasharray = ""),
-  });
-}
-
-// Draws an element's border like the photo outlines: from the top centre out to the corners, down both
-// sides, then closing along the bottom to meet in the middle, at one even speed. A brighter gold thread
-// stands in for the border while it draws (the border is transparent meanwhile); then the border comes
-// back at once in whatever colour it now has (hovered, in the cart) and the thread fades into it. The
-// element needs position: relative.
-function drawFrame(el: HTMLElement, delay: number, pace = 1) {
-  const style = getComputedStyle(el);
-  const width = parseFloat(style.borderTopWidth);
-  if (!width || style.borderTopStyle === "none") return;
-  const edge = `-${width}px`;
-  const strip = (css: Partial<CSSStyleDeclaration>) => {
-    const span = document.createElement("span");
-    span.setAttribute("aria-hidden", "true");
-    Object.assign(span.style, { position: "absolute", pointerEvents: "none", background: thread }, css);
-    el.append(span);
-    return span;
-  };
-  // the top and bottom strips own the corners, so no two translucent strips overlap
-  const top = strip({ top: edge, left: edge, width: `calc(100% + ${2 * width}px)`, height: `${width}px` });
-  const sides = [{ left: edge }, { right: edge }].map((side) =>
-    strip({ top: "0", ...side, width: `${width}px`, height: "100%", transformOrigin: "50% 0" }),
-  );
-  const half = `calc(50% + ${width}px)`;
-  const bottom = [
-    strip({ bottom: edge, left: edge, width: half, height: `${width}px`, transformOrigin: "0 50%" }),
-    strip({ bottom: edge, right: edge, width: half, height: `${width}px`, transformOrigin: "100% 50%" }),
-  ];
-  const strips = [top, ...sides, ...bottom];
-  // each half of the frame is half the top, one side and half the bottom; split the time by length
-  const w = el.offsetWidth;
-  const h = el.offsetHeight;
-  const run = w + h;
-  const along = (p: number, from: number, length: number) => Math.min(1, Math.max(0, (p - from) / length));
-  const state = { p: 0 };
-  const draw = () => {
-    const { p } = state;
-    top.style.transform = `scaleX(${along(p, 0, w / 2 / run)})`;
-    sides.forEach((side) => (side.style.transform = `scaleY(${along(p, w / 2 / run, h / run)})`));
-    bottom.forEach((part) => (part.style.transform = `scaleX(${along(p, (w / 2 + h) / run, w / 2 / run)})`));
-  };
-  draw();
-  // the border out of the way in one step too, not through its own colour transition
-  el.style.transition = "none";
-  el.style.borderColor = "transparent";
-  void el.offsetWidth;
-  el.style.transition = "";
-  gsap.to(state, {
-    p: 1,
-    ...doorsAt(pace),
-    delay,
-    onUpdate: draw,
-    onComplete: () => {
-      // the border back in one step (not through its own colour transition), then the thread cools into it
-      el.style.transition = "none";
-      el.style.borderColor = "";
-      void el.offsetWidth;
-      el.style.transition = "";
-      gsap.to(strips, { opacity: 0, duration: 0.35, ease: "power1.out", onComplete: () => strips.forEach((s) => s.remove()) });
-    },
-  });
-}
-
-// Palace doors: the photo parts outward from its vertical centre line (inside its arch, where it has
-// one) while it warms from candlelight dimness to full colour and settles from a zoom; its gold
-// outline, if any, draws in time with it. Call before the photo is shown, so nothing flashes.
-function revealPhoto(photo: HTMLElement, outline: SVGSVGElement | null | undefined, delay: number, pace = 1) {
-  const mask = { maskImage: "linear-gradient(#000, #000)", maskRepeat: "no-repeat", maskPosition: "center" };
-  gsap.set(photo, { ...mask, maskSize: "0% 100%" });
-  gsap.to(photo, { maskSize: "100% 100%", ...doorsAt(pace), delay, clearProps: "maskImage,maskRepeat,maskPosition,maskSize" });
-  if (outline) drawOutline(outline, delay, pace);
+// The photo fades in and settles from a slight zoom. Call before the photo is shown, so nothing flashes.
+function revealPhoto(photo: HTMLElement, delay: number, pace = 1) {
+  gsap.fromTo(photo, { opacity: 0 }, { opacity: 1, ...photoAt(pace), delay, clearProps: "opacity" });
   const img = photo.querySelector("img");
-  if (!img) return;
-  // both ends spelled out: a tween to `filter: none` can't interpolate and would snap at the end
-  gsap.fromTo(
-    img,
-    { filter: "brightness(0.6)" },
-    { filter: "brightness(1)", duration: 1.8 * pace, ease, delay, clearProps: "filter" },
-  );
   // photos that already settle from a zoom on their own (animate-settle) don't get a second one
-  if (getComputedStyle(img).animationName === "none") {
-    gsap.from(img, { scale: 1.2, duration: 2.2 * pace, ease, delay, clearProps: "transform" });
+  if (img && getComputedStyle(img).animationName === "none") {
+    gsap.from(img, { scale: 1.08, duration: 1.8 * pace, ease, delay, clearProps: "transform" });
   }
 }
 
@@ -250,18 +114,17 @@ function reveal(el: HTMLElement, delay: number): number {
     });
     return afterLines * gap;
   } else if (type === "image") {
-    revealPhoto(el, outlineOf(el), delay, pace);
+    revealPhoto(el, delay, pace);
     show();
   } else if (type === "card" && el.closest("[data-reveal-quick]")) {
-    // a card shown again by a filter: just a quick fade up, photo and border as they are
+    // a card shown again by a filter: just a quick fade up, photo as it is
     gsap.set(el, { opacity: 0, y: 12 });
     show();
     gsap.to(el, { opacity: 1, y: 0, duration: 0.25, ease: "power2.out", delay, clearProps: settle });
     return 0.03;
   } else if (type === "card") {
     const photo = el.querySelector<HTMLElement>("[data-card-photo]");
-    if (photo) revealPhoto(photo, el.querySelector<SVGSVGElement>("[data-card-outline]"), delay, pace);
-    drawFrame(el, delay, pace);
+    if (photo) revealPhoto(photo, delay, pace);
     gsap.set(el, { opacity: 0, y: cardRise });
     show();
     gsap.to(el, { opacity: 1, y: 0, duration: 1.2 * pace, ease, delay, clearProps: settle });
@@ -269,7 +132,7 @@ function reveal(el: HTMLElement, delay: number): number {
   } else if (type === "rule") {
     gsap.set(el, { scaleX: 0, transformOrigin: "0% 50%" });
     show();
-    gsap.to(el, { scaleX: 1, ...doorsAt(pace), delay, clearProps: "transform,transformOrigin" });
+    gsap.to(el, { scaleX: 1, duration: 1.2 * pace, ease: "power3.inOut", delay, clearProps: "transform,transformOrigin" });
     return 0;
   } else if (type === "stagger") {
     const items = Array.from(el.children) as HTMLElement[];

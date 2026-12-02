@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Yeseva_One } from "next/font/google";
+import { Geist, Instrument_Serif } from "next/font/google";
 import BookingDialog from "@/components/BookingDialog";
 import CartDrawer from "@/components/CartDrawer";
 import Footer from "@/components/Footer";
@@ -9,12 +9,13 @@ import { site } from "@/components/restaurant-details";
 import RevealController from "@/components/RevealController";
 import "./globals.css";
 
-// stand-ins for Bogota and Neue Haas Grotesk (licensed) until their font files are added
-const yeseva = Yeseva_One({
+// headings: Instrument Serif (one weight, with an italic for emphasis); body and UI: Geist
+const instrumentSerif = Instrument_Serif({
   weight: "400",
+  style: ["normal", "italic"],
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-yeseva",
+  variable: "--font-instrument-serif",
 });
 
 const geist = Geist({
@@ -43,12 +44,12 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#303d2c", // forest-deep, the page background
+  themeColor: "#0e1310", // the page background (night)
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-GB" className={`${yeseva.variable} ${geist.variable}`}>
+    <html lang="en-GB" className={`${instrumentSerif.variable} ${geist.variable}`}>
       <body>
         {/* both dialogs reach the header and every page; the cart's floating bar follows the footer */}
         <BookingDialog>

@@ -24,7 +24,7 @@ const columns = [
   },
 ];
 
-const label = "font-sans text-11 font-medium tracking-widest text-gold uppercase";
+const label = "font-sans text-12 font-medium tracking-widest text-subtle uppercase";
 const link = "transition-colors duration-150 ease-brand hover:text-white";
 
 // cached so the year can be read during prerender (Cache Components); refreshes daily
@@ -36,23 +36,14 @@ async function Year() {
 
 export default function Footer() {
   return (
-    <footer className="relative overflow-hidden bg-forest-night text-16 leading-normal text-sand">
-      {/* the hero's lotus lattice texture, rising from the bottom edge and fading out upward */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-64 mask-[linear-gradient(to_top,black,transparent)] sm:h-72 lg:h-80"
-      >
-        <div className="absolute inset-0 bg-gold/2 pattern-lotus [--pattern-size:3.5rem] sm:[--pattern-size:4rem] lg:[--pattern-size:4.5rem]" />
-      </div>
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-grain opacity-[0.07] mix-blend-soft-light" />
-
-      <div className="relative container-fill pt-section pb-8">
+    <footer className="border-t border-white/10 bg-deep text-16 leading-normal text-body">
+      <div className="container-fill pt-16 pb-8 sm:pt-20">
         <div className="grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-3 lg:grid-cols-12 lg:gap-x-10">
           <div data-reveal="rise" className="col-span-2 sm:col-span-3 lg:col-span-4">
-            <Link href="/" className="inline-block text-gold" aria-label="NALA home">
+            <Link href="/" className="inline-block text-white" aria-label="NALA home">
               <Logo className="h-16 w-auto sm:h-20" />
             </Link>
-            <p className="mt-6 max-w-88 text-pretty text-sand/80">
+            <p className="mt-6 max-w-88 text-pretty text-body">
               Royal Indian cooking, done the slow way. Named for King Nala, whose cooking was so good that India still
               calls a perfect dish <em className="text-white">nala&nbsp;paakam</em>.
             </p>
@@ -98,14 +89,14 @@ export default function Footer() {
                   {details.email}
                 </a>
               </p>
-              <p className="text-pretty text-sand/80">{details.hours}</p>
+              <p className="text-pretty text-body">{details.hours}</p>
             </address>
           </div>
         </div>
 
         <div
           data-reveal="rise"
-          className="mt-14 flex flex-col gap-3 border-t border-border pt-6 text-14 text-sand/70 sm:mt-16 lg:mt-20 lg:flex-row lg:items-center lg:justify-between lg:gap-8"
+          className="mt-14 flex flex-col gap-3 border-t border-white/10 pt-6 text-14 text-subtle sm:mt-16 lg:mt-20 lg:flex-row lg:items-center lg:justify-between lg:gap-8"
         >
           <p>
             &copy; <Year /> NALA

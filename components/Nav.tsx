@@ -24,14 +24,16 @@ function isActive(pathname: string | null, href: string) {
 
 type LinksProps = { pathname: string | null; onNavigate: () => void };
 
+// Phones: a list of large serif links in the drop-down menu. Tablets and up: a slim pill of links, the
+// current page a filled chip inside it — frosted glass over the home page's banner, a soft panel elsewhere.
 function Links({ pathname, onNavigate }: LinksProps) {
   return (
-    <ul className="flex flex-col sm:flex-row sm:gap-5 lg:gap-8">
+    <ul className="flex flex-col sm:flex-row sm:items-center sm:gap-0.5 sm:rounded-full sm:border sm:border-line sm:bg-mint/80 sm:p-1 sm:backdrop-blur-md sm:on-hero:border-white/20 sm:on-hero:bg-white/10">
       {links.map((link) => (
         <li key={link.href} className={link.tablet === false ? "sm:max-lg:hidden" : undefined}>
           <Link
             href={link.href}
-            className="block border-b border-border py-3 whitespace-nowrap font-heading text-24 font-bold tracking-wide text-white transition-colors duration-150 ease-brand hover:text-gold aria-[current=page]:text-gold sm:border-transparent sm:py-1.5 sm:font-sans sm:text-16 sm:font-medium sm:tracking-normal sm:hover:border-border"
+            className="block border-b border-line py-4 font-heading text-32 whitespace-nowrap text-ink transition-colors duration-150 ease-brand hover:text-green aria-[current=page]:text-green sm:rounded-full sm:border-0 sm:px-4 sm:py-2 sm:font-sans sm:text-14 sm:font-medium sm:tracking-normal sm:text-body sm:hover:text-ink sm:aria-[current=page]:bg-card sm:aria-[current=page]:text-ink sm:aria-[current=page]:shadow-[0_1px_3px_rgb(0_0_0/0.12)] on-hero:text-white/80 on-hero:hover:text-white on-hero:aria-[current=page]:bg-white on-hero:aria-[current=page]:text-deep"
             aria-current={isActive(pathname, link.href) ? "page" : undefined}
             onClick={onNavigate}
           >
@@ -73,7 +75,7 @@ export default function Nav() {
       <button
         type="button"
         data-reveal="drop"
-        className="group -mr-2 flex size-11 cursor-pointer flex-col items-center justify-center gap-1.5 text-white sm:hidden"
+        className="group -mr-2 flex size-11 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-full text-ink on-hero:text-white sm:hidden"
         aria-expanded={open}
         aria-controls="main-menu"
         aria-label={open ? "Close navigation" : "Open navigation"}
@@ -85,20 +87,21 @@ export default function Nav() {
       <div
         id="main-menu"
         data-open={open ? "" : undefined}
-        className="absolute inset-x-0 top-full hidden border-b border-border bg-background px-4 pt-3 pb-12 shadow-lg data-open:block sm:static sm:flex sm:items-center sm:gap-5 lg:gap-10 sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none"
+        className="absolute inset-x-0 top-full hidden rounded-b-3xl border-b border-line bg-background px-4 pt-2 pb-10 shadow-[0_1.5rem_3rem_-1.5rem_rgb(0_0_0/0.5)] data-open:block sm:static sm:flex sm:items-center sm:gap-4 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none lg:gap-6"
       >
-        {/* the reveal sits outside the Suspense boundary, which hydrates after the controller first runs */}
-        <div data-reveal="drop">
+        {/* the reveal sits outside the Suspense boundary, which hydrates after the controller first runs;
+            desktop centres the pill in the header (the header's row is its positioning box) */}
+        <div data-reveal="drop" className="lg:absolute lg:top-1/2 lg:left-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2">
           <Suspense fallback={<Links pathname={null} onNavigate={close} />}>
             <ActiveLinks onNavigate={close} />
           </Suspense>
         </div>
-        {/* sharp gold button, as on the menu preview and booking form; BookingButton takes no extra
+        {/* the site's green pill button (white over the home banner); BookingButton takes no extra
             props, so its reveal sits on a wrapper. Just "Reserve" on tablets, with the cart beside it */}
         <div data-reveal="drop" className="shrink-0 sm:flex sm:items-center sm:gap-2 lg:gap-3">
           <BookingButton
             onClick={close}
-            className="group mt-8 flex h-13 shrink-0 items-center justify-center gap-3 bg-gold px-7 text-14 font-medium tracking-widest whitespace-nowrap text-forest-night uppercase outline-gold transition-colors duration-150 ease-brand hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-4 sm:mt-0 sm:h-11 sm:px-5 sm:text-12 lg:px-7"
+            className="group mt-8 flex h-13 w-full shrink-0 items-center justify-center gap-2.5 rounded-full bg-primary px-6 text-15 font-medium whitespace-nowrap text-on-primary outline-green transition-colors duration-150 ease-brand hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-4 sm:mt-0 sm:h-10 sm:w-auto sm:px-5 sm:text-14 on-hero:bg-white on-hero:text-deep on-hero:outline-white on-hero:hover:bg-white/85"
           >
             <span>
               Reserve<span className="sm:max-lg:hidden"> a Table</span>

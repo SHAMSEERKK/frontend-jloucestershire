@@ -3,7 +3,7 @@
 import Link from "next/link";
 import BookingButton from "./BookingButton";
 import { bookingHandoff, fromDay, guestsLabel } from "./booking";
-import Confirmation, { Arrow, CallUs, ConfirmationPending, goldButton, outlineButton } from "./Confirmation";
+import Confirmation, { Arrow, CallUs, ConfirmationPending, primaryButton, secondaryButton } from "./Confirmation";
 import { useHandoff } from "./handoff";
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -27,11 +27,11 @@ export default function BookingConfirmation() {
         }
         actions={
           <>
-            <BookingButton className={goldButton}>
+            <BookingButton className={primaryButton}>
               Reserve a Table
               <Arrow />
             </BookingButton>
-            <Link href="/menu" className={outlineButton}>
+            <Link href="/menu" className={secondaryButton}>
               View the Menu
             </Link>
           </>
@@ -57,17 +57,17 @@ export default function BookingConfirmation() {
       rows={rows}
       actions={
         <>
-          <Link href="/menu" className={goldButton}>
+          <Link href="/menu" className={primaryButton}>
             View the Menu
             <Arrow />
           </Link>
-          <Link href="/" className={outlineButton}>
+          <Link href="/" className={secondaryButton}>
             Back to Home
           </Link>
         </>
       }
     >
-      <p data-reveal="rise" className="mt-6 text-14 text-pretty text-sand">
+      <p data-reveal="rise" className="mt-6 text-14 text-pretty text-body">
         Need to change anything? Call us on <CallUs />.
       </p>
     </Confirmation>

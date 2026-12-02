@@ -14,12 +14,12 @@ export const metadata: Metadata = {
 
 export default function About() {
   return (
-    <main>
+    <main data-dark-hero>
       <AboutHero />
       <Legend />
       <HowWeCook />
-      <Hospitality />
       <Testimonials />
+      <Hospitality />
     </main>
   );
 }

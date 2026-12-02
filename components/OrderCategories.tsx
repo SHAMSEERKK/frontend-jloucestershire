@@ -3,37 +3,24 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 
-export type OrderCategory = { id: string; label: string; image: string };
+export type OrderCategory = { id: string; label: string; image: string; count: number };
 
-// The order page's categories as round photos with their names, the one navigation for the menu.
-// A strip that sticks under the header and scrolls sideways where it doesn't fit (phones and
-// tablets; desktop fits them all). The category in view is marked as you scroll: a stronger gold
-// ring with a diamond on it. Once stuck, the photos shrink so the strip covers less of the dishes,
-// and its bottom margin grows by what it loses, so the page under it doesn't jump. The header above
-// it fills in once the page scrolls (the order page's <main> is data-text-page), so the dishes don't
-// show through it.
+// The order page's categories, the one navigation for the menu. Desktop: a list down the left beside the
+// dishes, each with its photo and how many dishes it has, sticking under the header as they scroll past
+// (and scrolling itself if the screen is short). Phones and tablets: a frosted bar of pills that sticks
+// under the header and scrolls sideways. The category in view is marked as you scroll.
 export default function OrderCategories({ items }: { items: OrderCategory[] }) {
   const [active, setActive] = useState(items[0]?.id);
-  const [stuck, setStuck] = useState(false);
-  const navRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
-    const nav = navRef.current;
-    if (!nav) return;
     const sections = items.flatMap((item) => document.getElementById(item.id) ?? []);
-    const header = document.querySelector("header");
     let frame = 0;
 
+    // the category in view is the last one whose top has reached the spot a jump to it lands on (its
+    // scroll margin), or nearly
     const update = () => {
       frame = 0;
-      const menuBottom = nav.parentElement?.getBoundingClientRect().bottom ?? 0;
-      const headerBottom = header?.getBoundingClientRect().bottom ?? 0;
-      setStuck(
-        nav.getBoundingClientRect().top <= parseFloat(getComputedStyle(nav).top) + 1 && menuBottom > headerBottom,
-      );
-      // the category in view is the last one whose top has reached the spot a jump to it lands on
-      // (its scroll margin), or nearly
       let current = sections[0]?.id;
       for (const section of sections) {
         const landing = parseFloat(getComputedStyle(section).scrollMarginTop) + 48;
@@ -55,7 +42,7 @@ export default function OrderCategories({ items }: { items: OrderCategory[] }) {
     };
   }, [items]);
 
-  // keep the marked category in view in the sideways-scrolling strip
+  // keep the marked category in view in the sideways-scrolling row
   useEffect(() => {
     const list = listRef.current;
     const link = list?.querySelector<HTMLElement>(`[href="#${active}"]`);
@@ -88,29 +75,17 @@ export default function OrderCategories({ items }: { items: OrderCategory[] }) {
 
   return (
     <nav
-      ref={navRef}
       aria-label="Categories"
-      data-stuck={stuck ? "" : undefined}
-      className="group/strip sticky top-header-compact z-40 bg-background transition-[margin-bottom] duration-300 ease-brand data-stuck:mb-8 motion-reduce:transition-none"
+      className="sticky top-header-compact z-40 -mx-4 bg-background/90 backdrop-blur-md sm:-mx-10 lg:top-[calc(var(--spacing-header-compact)+2rem)] lg:col-span-3 lg:mx-0 lg:self-start lg:bg-transparent lg:backdrop-blur-none"
     >
-      {/* gold rules above and below, drawn in with the circles; the top one fades once stuck under the header */}
-      <span
-        data-reveal="rule"
-        data-reveal-own
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gold/20 transition-opacity duration-300 ease-brand group-data-stuck/strip:opacity-0"
-      />
-      <span
-        data-reveal="rule"
-        data-reveal-own
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gold/20"
-      />
+      {/* phones and tablets: the rule under the bar, drawn in with the pills */}
+      <span data-reveal="rule" data-reveal-own aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-line lg:hidden" />
+      <p className="mb-3 hidden px-3 text-12 font-medium tracking-widest text-subtle uppercase lg:block">Categories</p>
       <ul
         ref={listRef}
         data-reveal="stagger"
         data-reveal-own
-        className="relative flex snap-x snap-proximity scroll-px-4 gap-1 overflow-x-auto scrollbar-none px-4 mask-[linear-gradient(to_right,transparent,black_1rem,black_calc(100%-1rem),transparent)] sm:scroll-px-10 sm:px-10 lg:gap-0 lg:px-20 lg:mask-none"
+        className="flex snap-x snap-proximity scroll-px-4 gap-2 overflow-x-auto scrollbar-none px-4 py-3 sm:scroll-px-10 sm:px-10 lg:max-h-[calc(100svh-var(--spacing-header-compact)-6rem)] lg:flex-col lg:gap-0.5 lg:overflow-x-visible lg:overflow-y-auto lg:p-0"
       >
         {items.map((item) => (
           <li key={item.id} className="shrink-0 snap-start">
@@ -118,28 +93,14 @@ export default function OrderCategories({ items }: { items: OrderCategory[] }) {
               href={`#${item.id}`}
               aria-current={active === item.id ? "true" : undefined}
               onClick={(event) => jump(event, item.id)}
-              className="group flex w-20 flex-col items-center gap-2 py-3 outline-gold transition-[padding] duration-300 ease-brand group-data-stuck/strip:py-2 focus-visible:outline-2 focus-visible:-outline-offset-2 motion-reduce:transition-none lg:w-[5.25rem]"
+              className="group flex h-10 items-center gap-3 rounded-full border border-line px-4 text-14 font-medium whitespace-nowrap text-body outline-green transition-colors duration-150 ease-brand hover:border-line-strong hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 aria-[current]:border-primary aria-[current]:bg-primary aria-[current]:text-on-primary lg:h-auto lg:rounded-2xl lg:border-transparent lg:py-2 lg:pr-3 lg:pl-2 lg:hover:border-transparent lg:hover:bg-mint lg:aria-[current]:border-line-strong lg:aria-[current]:bg-mint lg:aria-[current]:text-ink"
             >
-              {/* the photo inside a fine gold ring; the course in view gets a stronger ring and a diamond */}
-              <span className="relative rounded-full border border-gold/40 p-[3px] transition-[border-color,box-shadow] duration-150 ease-brand group-hover:border-gold group-aria-[current]:border-gold group-aria-[current]:shadow-[0_0_0_1px_var(--color-gold)]">
-                <span className="relative block size-16 overflow-hidden rounded-full bg-surface transition-[width,height] duration-300 ease-brand group-data-stuck/strip:size-10 motion-reduce:transition-none">
-                  <Image
-                    src={item.image}
-                    alt=""
-                    fill
-                    loading="eager"
-                    sizes="(min-width: 1024px) 4.5vw, (min-width: 640px) 8.6vw, 16.3vw"
-                    className="object-cover transition-[scale] duration-500 ease-brand motion-safe:group-hover:scale-110"
-                  />
-                </span>
-                <span
-                  aria-hidden
-                  className="absolute -bottom-1 left-1/2 size-2 -translate-x-1/2 rotate-45 bg-gold opacity-0 transition-opacity duration-150 ease-brand group-aria-[current]:opacity-100"
-                />
+              {/* desktop: the category's photo, round, and its count */}
+              <span className="relative hidden size-9 shrink-0 overflow-hidden rounded-full bg-card lg:block">
+                <Image src={item.image} alt="" fill sizes="2.25rem" className="object-cover" />
               </span>
-              <span className="text-12 leading-[1.4] font-medium whitespace-nowrap text-sand transition-colors duration-150 ease-brand group-hover:text-white group-aria-[current]:text-gold">
-                {item.label}
-              </span>
+              <span className="lg:flex-1">{item.label}</span>
+              <span className="hidden text-13 text-subtle tabular-nums lg:inline">{item.count}</span>
             </a>
           </li>
         ))}

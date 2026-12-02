@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { removeFromCart, type CartLine } from "./cart";
-import { DishThumb, ThumbArch } from "./DishThumb";
+import DishThumb from "./DishThumb";
 import { label } from "./form-styles";
 import { currency } from "./menu-data";
 import { itemLabel, orderPath } from "./order-data";
 import QuantityStepper from "./QuantityStepper";
-import RoyalFrame from "./RoyalFrame";
 
 type CheckoutSummaryProps = {
   lines: CartLine[];
@@ -25,7 +24,7 @@ type CheckoutSummaryProps = {
 
 // a full 40px to tap, though it takes no more room than its line of text
 const link =
-  "-my-2 inline-flex h-10 items-center text-14 text-sand underline decoration-gold/50 underline-offset-4 outline-gold transition-colors duration-150 ease-brand hover:text-white hover:decoration-gold focus-visible:outline-2 focus-visible:outline-offset-2";
+  "-my-2 inline-flex h-10 items-center text-14 text-body underline decoration-green/40 underline-offset-4 outline-green transition-colors duration-150 ease-brand hover:text-ink hover:decoration-green focus-visible:outline-2 focus-visible:outline-offset-2";
 
 // The order at checkout: every line with its photo and quantity, so the cart can be changed right here,
 // then the totals. A boxed panel beside the form on desktop; a bar that opens on phones and tablets.
@@ -39,7 +38,6 @@ export default function CheckoutSummary({
   children,
 }: CheckoutSummaryProps) {
   const id = useId();
-  const clipId = `${id}-arch`;
   const [open, setOpen] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   // the heading (desktop) or the bar's button (phones): where focus goes when a removed line takes it away
@@ -75,16 +73,16 @@ export default function CheckoutSummary({
         {lines.map(({ item, quantity, total: lineTotal }) => {
           const name = itemLabel(item);
           return (
-            <li key={item.key} className="flex gap-4 border-t border-gold/15 py-4 first:border-t-0 first:pt-2">
+            <li key={item.key} className="flex gap-4 border-t border-line-strong/70 py-4 first:border-t-0 first:pt-2">
               {/* placeholder photo (see order-data) */}
-              <DishThumb src={item.image} clip={clipId} className="m-1 w-14 lg:w-16" />
+              <DishThumb src={item.image} className="w-14 lg:w-16" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <p className="text-16 text-pretty text-white">{name}</p>
-                    <p className="mt-0.5 text-14 text-sand tabular-nums">{currency.format(item.price)} each</p>
+                    <p className="text-16 text-pretty text-ink">{name}</p>
+                    <p className="mt-0.5 text-14 text-body tabular-nums">{currency.format(item.price)} each</p>
                   </div>
-                  <p className="shrink-0 text-16 font-medium tracking-wide text-white tabular-nums">
+                  <p className="shrink-0 text-16 font-medium text-ink tabular-nums">
                     {currency.format(lineTotal)}
                   </p>
                 </div>
@@ -94,7 +92,7 @@ export default function CheckoutSummary({
                     type="button"
                     onClick={() => removeFromCart(item.key)}
                     aria-label={`Remove ${name} from your order`}
-                    className="-mr-2 flex h-10 cursor-pointer items-center px-2 text-11 font-medium tracking-widest text-sand uppercase outline-gold transition-colors duration-150 ease-brand hover:text-gold focus-visible:outline-2 disabled:cursor-not-allowed disabled:text-white/25"
+                    className="-mr-2 flex h-10 cursor-pointer items-center rounded-full px-3 text-14 text-body underline-offset-4 outline-green transition-colors duration-150 ease-brand hover:text-green hover:underline focus-visible:outline-2 disabled:cursor-not-allowed disabled:text-ink/25"
                   >
                     Remove
                   </button>
@@ -105,26 +103,22 @@ export default function CheckoutSummary({
         })}
       </ul>
 
-      <dl className="border-t border-gold/25 pt-4 text-14">
+      <dl className="border-t border-line-strong/70 pt-4 text-14">
         <div className="flex items-baseline justify-between gap-6 py-1">
-          <dt className="text-sand">Subtotal</dt>
-          <dd className="text-white tabular-nums">{currency.format(subtotal)}</dd>
+          <dt className="text-body">Subtotal</dt>
+          <dd className="text-ink tabular-nums">{currency.format(subtotal)}</dd>
         </div>
         <div className="flex items-baseline justify-between gap-6 py-1">
-          <dt className="text-sand">Delivery</dt>
-          <dd className="text-white tabular-nums">{currency.format(deliveryFee)}</dd>
+          <dt className="text-body">Delivery</dt>
+          <dd className="text-ink tabular-nums">{currency.format(deliveryFee)}</dd>
         </div>
-        <div className="mt-3 flex items-baseline justify-between gap-6 border-t border-gold/25 pt-4">
+        <div className="mt-3 flex items-baseline justify-between gap-6 border-t border-line-strong/70 pt-4">
           <dt className={label}>Total</dt>
-          <dd className="text-20 font-medium tracking-wide text-white tabular-nums">{currency.format(total)}</dd>
+          <dd className="text-20 font-medium text-ink tabular-nums">{currency.format(total)}</dd>
         </div>
       </dl>
     </fieldset>
   );
-
-  // kept outside the folding panel, so the thumbnails find it whichever way the summary is shown; an id
-  // of its own (the cart drawer and the receipt have theirs), as both summaries are on the page at once
-  const clip = <ThumbArch id={clipId} />;
 
   const live = (
     <p aria-live="polite" className="sr-only">
@@ -134,7 +128,7 @@ export default function CheckoutSummary({
 
   if (collapsible) {
     return (
-      <section className="relative -mx-4 border-y border-gold/25 bg-forest-night/40 sm:-mx-10">
+      <section className="rounded-3xl bg-mint">
         {/* a disclosure: the bar is the heading, and opens the summary under it */}
         <h2 className="font-sans text-14 font-normal tracking-normal">
           <button
@@ -145,12 +139,12 @@ export default function CheckoutSummary({
             aria-expanded={open}
             aria-controls={`${id}-panel`}
             onClick={() => setOpen((o) => !o)}
-            className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 px-4 text-left outline-gold focus-visible:outline-2 focus-visible:-outline-offset-2 sm:px-10"
+            className="flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 rounded-3xl px-5 text-left outline-green focus-visible:outline-2 focus-visible:-outline-offset-2 sm:px-7"
           >
-            <span className="flex min-w-0 items-center gap-3 text-14 text-white">
-              <span aria-hidden className="size-1.5 shrink-0 rotate-45 bg-gold" />
+            <span className="flex min-w-0 items-center gap-3 text-14 text-ink">
+              <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-green" />
               <span>
-                Order summary <span className="text-sand">· {count === 1 ? "1 item" : `${count} items`}</span>
+                Order summary <span className="text-body">· {count === 1 ? "1 item" : `${count} items`}</span>
               </span>
               <svg
                 viewBox="0 0 16 16"
@@ -160,18 +154,18 @@ export default function CheckoutSummary({
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden
-                className={`size-4 shrink-0 text-gold transition-transform duration-150 ease-brand motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
+                className={`size-4 shrink-0 text-green transition-transform duration-150 ease-brand motion-reduce:transition-none ${open ? "rotate-180" : ""}`}
               >
                 <path d="m4 6 4 4 4-4" />
               </svg>
             </span>
-            <span className="shrink-0 text-16 font-medium tracking-wide text-white tabular-nums">
+            <span className="shrink-0 text-16 font-medium text-ink tabular-nums">
               <span className="sr-only">Total </span>
               {currency.format(total)}
             </span>
           </button>
         </h2>
-        <div id={`${id}-panel`} hidden={!open} className="px-4 pb-6 sm:px-10">
+        <div id={`${id}-panel`} hidden={!open} className="px-5 pb-6 sm:px-7">
           {body}
           <p className="mt-5">
             <Link href={orderPath} className={link}>
@@ -179,15 +173,13 @@ export default function CheckoutSummary({
             </Link>
           </p>
         </div>
-        {clip}
         {live}
       </section>
     );
   }
 
   return (
-    <section aria-labelledby={`${id}-title`} className="relative border border-gold/40 bg-forest-night/40 p-6 lg:p-7">
-      <RoyalFrame />
+    <section aria-labelledby={`${id}-title`} className="rounded-3xl bg-mint p-6 lg:p-8">
       <div className="relative flex items-baseline justify-between gap-4 pb-2">
         <h2
           id={`${id}-title`}
@@ -195,7 +187,7 @@ export default function CheckoutSummary({
             anchor.current = el;
           }}
           tabIndex={-1}
-          className="text-22 tracking-wide text-white outline-none"
+          className="text-32 text-ink outline-none"
         >
           Your order
         </h2>
@@ -207,7 +199,6 @@ export default function CheckoutSummary({
         {body}
         {children}
       </div>
-      {clip}
       {live}
     </section>
   );

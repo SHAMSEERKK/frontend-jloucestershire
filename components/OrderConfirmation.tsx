@@ -1,15 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { DishThumb, ThumbArch } from "./DishThumb";
-import Confirmation, { Arrow, CallUs, ConfirmationPending, goldButton, outlineButton } from "./Confirmation";
+import DishThumb from "./DishThumb";
+import Confirmation, { Arrow, CallUs, ConfirmationPending, primaryButton, secondaryButton } from "./Confirmation";
 import { itemCount } from "./FloatingCart";
 import { useHandoff } from "./handoff";
 import { currency } from "./menu-data";
 import { itemLabel, orderHandoff, orderPath, orderSettings } from "./order-data";
-import RoyalFrame from "./RoyalFrame";
-
-const thumbClip = "receipt-thumb-arch";
 
 // The order thank-you page's content: the order checkout just handed over, read back as a receipt.
 export default function OrderConfirmation() {
@@ -30,11 +27,11 @@ export default function OrderConfirmation() {
         }
         actions={
           <>
-            <Link href={orderPath} className={goldButton}>
+            <Link href={orderPath} className={primaryButton}>
               Order Online
               <Arrow />
             </Link>
-            <Link href="/menu" className={outlineButton}>
+            <Link href="/menu" className={secondaryButton}>
               View the Menu
             </Link>
           </>
@@ -60,18 +57,18 @@ export default function OrderConfirmation() {
       title={`Thank you, ${order.name.trim().split(/\s+/)[0]}.`}
       intro={
         <>
-          Your order <span className="whitespace-nowrap text-white">{order.reference}</span> is in. We&rsquo;ll confirm
+          Your order <span className="whitespace-nowrap text-ink">{order.reference}</span> is in. We&rsquo;ll confirm
           it on WhatsApp shortly.
         </>
       }
       rows={rows}
       actions={
         <>
-          <Link href={orderPath} className={goldButton}>
+          <Link href={orderPath} className={primaryButton}>
             Order Again
             <Arrow />
           </Link>
-          <Link href="/" className={outlineButton}>
+          <Link href="/" className={secondaryButton}>
             Back to Home
           </Link>
         </>
@@ -79,39 +76,37 @@ export default function OrderConfirmation() {
     >
       {/* the receipt: what was ordered and what it comes to. No reveal: it's read from the browser
           after the page has loaded, so it shows as it arrives */}
-      <section aria-labelledby="receipt" className="relative mt-8 border border-gold/40 px-5 py-6 text-left sm:px-7">
-        <RoyalFrame />
-        <ThumbArch id={thumbClip} />
+      <section aria-labelledby="receipt" className="mt-8 rounded-2xl bg-card px-5 py-6 text-left sm:px-7">
         <div className="flex items-center justify-between gap-6">
           <h2
             id="receipt"
-            className="flex items-center gap-3 font-sans text-11 font-medium tracking-widest text-gold uppercase"
+            className="flex items-center gap-2.5 font-sans text-12 font-medium tracking-widest text-green uppercase"
           >
-            <span aria-hidden className="size-1.5 rotate-45 bg-gold" />
+            <span aria-hidden className="size-1.5 rounded-full bg-green" />
             Your order
           </h2>
-          <p className="text-12 text-sand/70 tabular-nums">{itemCount(count)}</p>
+          <p className="text-12 text-subtle tabular-nums">{itemCount(count)}</p>
         </div>
 
-        <ul className="mt-4 border-t border-gold/20">
+        <ul className="mt-4 border-t border-line">
           {order.lines.map((line, i) => (
-            <li key={i} className="flex items-center gap-4 border-b border-gold/10 py-3">
+            <li key={i} className="flex items-center gap-4 border-b border-line py-3">
               {/* an order kept from before photos were added has none */}
-              {line.image && <DishThumb src={line.image} clip={thumbClip} className="my-1 ml-1 w-10 sm:w-11" />}
+              {line.image && <DishThumb src={line.image} className="w-10 sm:w-11" />}
               <div className="min-w-0 flex-1">
-                <p className="text-16 leading-[1.4] text-pretty break-words text-white">
-                  <span className="text-gold tabular-nums">{line.quantity} &times;</span> {itemLabel(line)}
+                <p className="text-16 leading-[1.4] text-pretty break-words text-ink">
+                  <span className="text-green tabular-nums">{line.quantity} &times;</span> {itemLabel(line)}
                 </p>
                 {line.quantity > 1 && (
-                  <p className="mt-0.5 text-12 text-sand/70 tabular-nums">{currency.format(line.price)} each</p>
+                  <p className="mt-0.5 text-12 text-subtle tabular-nums">{currency.format(line.price)} each</p>
                 )}
               </div>
-              <p className="shrink-0 text-16 text-white tabular-nums">{currency.format(line.price * line.quantity)}</p>
+              <p className="shrink-0 text-16 text-ink tabular-nums">{currency.format(line.price * line.quantity)}</p>
             </li>
           ))}
         </ul>
 
-        <dl className="mt-4 text-14 text-sand">
+        <dl className="mt-4 text-14 text-body">
           <div className="flex justify-between gap-4">
             <dt>Subtotal</dt>
             <dd className="tabular-nums">{currency.format(order.subtotal)}</dd>
@@ -120,17 +115,16 @@ export default function OrderConfirmation() {
             <dt>Delivery</dt>
             <dd className="tabular-nums">{order.deliveryFee ? currency.format(order.deliveryFee) : "Free"}</dd>
           </div>
-          {/* a double gold rule above the total, as on a printed bill */}
-          <div className="mt-4 flex items-baseline justify-between gap-4 border-t-3 border-double border-gold/50 pt-3">
-            <dt className="text-11 font-medium tracking-widest text-gold uppercase">Total</dt>
-            <dd className="font-heading text-24 text-white tabular-nums">{currency.format(order.total)}</dd>
+          <div className="mt-4 flex items-baseline justify-between gap-4 border-t border-line-strong pt-3">
+            <dt className="text-12 font-medium tracking-widest text-green uppercase">Total</dt>
+            <dd className="font-heading text-32 text-ink tabular-nums">{currency.format(order.total)}</dd>
           </div>
         </dl>
 
-        <p className="mt-4 border-t border-gold/10 pt-4 text-14 text-pretty text-sand">{orderSettings.payment}</p>
+        <p className="mt-4 border-t border-line pt-4 text-14 text-pretty text-body">{orderSettings.payment}</p>
       </section>
 
-      <p className="mt-6 text-14 text-pretty text-sand">
+      <p className="mt-6 text-14 text-pretty text-body">
         Need to change anything? Call us on <CallUs />.
       </p>
     </Confirmation>

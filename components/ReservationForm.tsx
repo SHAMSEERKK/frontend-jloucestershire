@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { bookingHandoff, confirmationPath, guestsLabel, toDay } from "./booking";
-import { box, chip, errorText, fieldLabel, input, label } from "./form-styles";
-import RoyalFrame from "./RoyalFrame";
+import { Arrow, primaryButton, secondaryButton } from "./Confirmation";
+import { box, chip, divider, errorText, fieldLabel, input, label } from "./form-styles";
 
 // placeholder — replace with NALA's real party sizes and service times
 const guestOptions = ["1", "2", "3", "4", "5", "6", "7+"];
@@ -32,13 +33,13 @@ function monthCells(month: Date) {
 }
 
 const iconButton =
-  "flex size-8 cursor-pointer items-center justify-center text-white transition-colors duration-150 ease-brand outline-gold hover:bg-white/10 focus-visible:outline-2 disabled:cursor-not-allowed disabled:text-white/25 disabled:hover:bg-transparent";
+  "flex size-8 cursor-pointer items-center justify-center rounded-full text-ink transition-colors duration-150 ease-brand outline-green hover:bg-mint focus-visible:outline-2 disabled:cursor-not-allowed disabled:text-ink/25 disabled:hover:bg-transparent";
 
-// Numbered so the four steps read in order at a glance.
+// Numbered so the four steps read in order at a glance, across both stages.
 function Step({ n, children }: { n: number; children: ReactNode }) {
   return (
     <legend className={label}>
-      <span aria-hidden className="mr-2 text-white/40 tabular-nums">
+      <span aria-hidden className="mr-2 text-subtle tabular-nums">
         {String(n).padStart(2, "0")}
       </span>
       {children}
@@ -63,9 +64,19 @@ function Chevron({ direction }: { direction: "left" | "right" }) {
   );
 }
 
-// A valid request is stored for the confirmation page, which then opens; `onBooked` runs first
-// (the booking dialog closes itself there).
-export default function ReservationForm({ intro, onBooked }: { intro: ReactNode; onBooked?: () => void }) {
+// In two stages, to keep the card compact: the date, guests and time, then the guest's details. Both
+// stay mounted (the other hidden), so going back keeps what was typed. A valid request is stored for
+// the confirmation page, which then opens; `onBooked` runs first (the booking dialog closes itself
+// there). `intro` heads the form, inside its card; `className` replaces the card's own styles.
+export default function ReservationForm({
+  intro,
+  onBooked,
+  className = box,
+}: {
+  intro?: ReactNode;
+  onBooked?: () => void;
+  className?: string;
+}) {
   const router = useRouter();
   // Read in an effect, never while prerendering: Cache Components forbids the current time in render.
   const [now, setNow] = useState<Date | null>(null);
@@ -73,7 +84,9 @@ export default function ReservationForm({ intro, onBooked }: { intro: ReactNode;
   const [guests, setGuests] = useState("2");
   const [date, setDate] = useState<Date | null>(null);
   const [time, setTime] = useState<string | null>(null);
+  const [stage, setStage] = useState<1 | 2>(1);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
+  const stageOne = useRef<HTMLDivElement>(null);
   // Unique per instance: the form appears twice on the homepage (the section and the booking dialog).
   const id = useId();
 
@@ -102,8 +115,27 @@ export default function ReservationForm({ intro, onBooked }: { intro: ReactNode;
     setMonth((m) => m && new Date(m.getFullYear(), m.getMonth() + by, 1));
   }
 
+  // Back keeps focus in the form: its button leaves with the second stage.
+  function back() {
+    flushSync(() => setStage(1));
+    stageOne.current?.focus({ preventScroll: true });
+  }
+
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
+    // The first stage needs only a date and time; then on to the details, starting at the name.
+    if (stage === 1) {
+      const next: Partial<Record<Field, string>> = {};
+      if (!date) next.date = "Choose a date.";
+      if (!time) next.time = "Choose a time.";
+      setErrors(next);
+      if (!date || !time) return;
+      flushSync(() => setStage(2));
+      document.getElementById(`${id}-name`)?.focus();
+      return;
+    }
+
     const form = new FormData(e.currentTarget);
     const name = String(form.get("name") ?? "").trim();
     const phone = String(form.get("phone") ?? "").trim();
@@ -129,68 +161,78 @@ export default function ReservationForm({ intro, onBooked }: { intro: ReactNode;
     setGuests("2");
     setDate(null);
     setTime(null);
+    setStage(1);
     onBooked?.();
     router.push(confirmationPath);
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className={box}>
-      <RoyalFrame />
-      <div className="lg:flex lg:items-end lg:justify-between lg:gap-10">{intro}</div>
+    <form onSubmit={handleSubmit} noValidate className={className}>
+      {intro && <div className="lg:flex lg:items-end lg:justify-between lg:gap-10">{intro}</div>}
 
-      <div className="mt-6 grid gap-8 border-t border-gold/20 pt-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div
+        ref={stageOne}
+        hidden={stage !== 1}
+        tabIndex={-1}
+        role="group"
+        aria-label="Date, guests and time"
+        className={`grid gap-8 outline-none sm:grid-cols-2 ${intro ? `mt-6 border-t pt-6 ${divider}` : ""}`}
+      >
         <fieldset aria-describedby={errors.date ? `${id}-date-error` : undefined}>
           <Step n={1}>Date</Step>
-          <div className="mt-3 flex items-center justify-between gap-4">
-            <p aria-live="polite" className="font-heading text-20 font-bold text-white">
-              {month ? monthFormat.format(month) : " "}
-            </p>
-            <div className="-mr-1.5 flex">
-              <button type="button" aria-label="Previous month" disabled={!canGoBack} onClick={() => shiftMonth(-1)} className={iconButton}>
-                <Chevron direction="left" />
-              </button>
-              <button type="button" aria-label="Next month" disabled={!month} onClick={() => shiftMonth(1)} className={iconButton}>
-                <Chevron direction="right" />
-              </button>
+          {/* the calendar on its own white card */}
+          <div className="mt-3 rounded-2xl bg-card p-3">
+            <div className="flex items-center justify-between gap-4 pl-1">
+              <p aria-live="polite" className="font-heading text-24 text-ink">
+                {month ? monthFormat.format(month) : " "}
+              </p>
+              <div className="-mr-1.5 flex">
+                <button type="button" aria-label="Previous month" disabled={!canGoBack} onClick={() => shiftMonth(-1)} className={iconButton}>
+                  <Chevron direction="left" />
+                </button>
+                <button type="button" aria-label="Next month" disabled={!month} onClick={() => shiftMonth(1)} className={iconButton}>
+                  <Chevron direction="right" />
+                </button>
+              </div>
             </div>
-          </div>
 
-          <div className="mt-2 grid grid-cols-7 gap-0.5">
-            {weekdays.map((d) => (
-              <span key={d} aria-hidden className="pb-1 text-center text-12 text-white/50">
-                {d}
-              </span>
-            ))}
-            {month
-              ? monthCells(month).map((day, i) => {
-                  if (!day) return <span key={i} aria-hidden className="h-8" />;
-                  const past = !!today && day < today;
-                  const selected = !!date && sameDay(day, date);
-                  const isToday = !!today && sameDay(day, today);
-                  return (
-                    <button
-                      key={i}
-                      type="button"
-                      disabled={past}
-                      aria-pressed={selected}
-                      aria-current={isToday ? "date" : undefined}
-                      aria-label={dayFormat.format(day)}
-                      onClick={() => selectDate(day)}
-                      className={`relative flex h-8 cursor-pointer items-center justify-center text-14 outline-gold transition-colors duration-150 ease-brand focus-visible:outline-2 disabled:cursor-not-allowed ${
-                        selected ? "bg-gold text-forest-night" : past ? "text-white/25" : "text-white hover:bg-white/10"
-                      }`}
-                    >
-                      {day.getDate()}
-                      {isToday && (
-                        <span
-                          aria-hidden
-                          className={`absolute bottom-0.5 left-1/2 size-1 -translate-x-1/2 rotate-45 ${selected ? "bg-forest-night" : "bg-gold"}`}
-                        />
-                      )}
-                    </button>
-                  );
-                })
-              : Array.from({ length: 35 }, (_, i) => <span key={i} aria-hidden className="h-8" />)}
+            <div className="mt-2 grid grid-cols-7 gap-0.5">
+              {weekdays.map((d) => (
+                <span key={d} aria-hidden className="pb-1 text-center text-12 text-subtle">
+                  {d}
+                </span>
+              ))}
+              {month
+                ? monthCells(month).map((day, i) => {
+                    if (!day) return <span key={i} aria-hidden className="h-8" />;
+                    const past = !!today && day < today;
+                    const selected = !!date && sameDay(day, date);
+                    const isToday = !!today && sameDay(day, today);
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        disabled={past}
+                        aria-pressed={selected}
+                        aria-current={isToday ? "date" : undefined}
+                        aria-label={dayFormat.format(day)}
+                        onClick={() => selectDate(day)}
+                        className={`relative mx-auto flex size-8 cursor-pointer items-center justify-center rounded-full text-14 outline-green transition-colors duration-150 ease-brand focus-visible:outline-2 disabled:cursor-not-allowed ${
+                          selected ? "bg-primary text-on-primary" : past ? "text-ink/25" : "text-ink hover:bg-mint"
+                        }`}
+                      >
+                        {day.getDate()}
+                        {isToday && (
+                          <span
+                            aria-hidden
+                            className={`absolute bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full ${selected ? "bg-on-primary" : "bg-green"}`}
+                          />
+                        )}
+                      </button>
+                    );
+                  })
+                : Array.from({ length: 35 }, (_, i) => <span key={i} aria-hidden className="h-8" />)}
+            </div>
           </div>
           {errors.date && (
             <p id={`${id}-date-error`} className={errorText}>
@@ -247,94 +289,87 @@ export default function ReservationForm({ intro, onBooked }: { intro: ReactNode;
             )}
           </fieldset>
         </div>
-
-        <fieldset className="sm:col-span-2 lg:col-span-1">
-          <Step n={4}>Your details</Step>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-            <div>
-              <label htmlFor={`${id}-name`} className={fieldLabel}>
-                Name
-              </label>
-              <input
-                id={`${id}-name`}
-                name="name"
-                autoComplete="name"
-                required
-                aria-invalid={!!errors.name}
-                aria-describedby={errors.name ? `${id}-name-error` : undefined}
-                className={input}
-              />
-              {errors.name && (
-                <p id={`${id}-name-error`} className={errorText}>
-                  {errors.name}
-                </p>
-              )}
-            </div>
-            <div>
-              <label htmlFor={`${id}-phone`} className={fieldLabel}>
-                Phone number
-              </label>
-              <input
-                id={`${id}-phone`}
-                name="phone"
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel"
-                required
-                aria-invalid={!!errors.phone}
-                aria-describedby={errors.phone ? `${id}-phone-error` : undefined}
-                className={input}
-              />
-              {errors.phone && (
-                <p id={`${id}-phone-error`} className={errorText}>
-                  {errors.phone}
-                </p>
-              )}
-            </div>
-            <div className="sm:col-span-2 lg:col-span-1">
-              <label htmlFor={`${id}-notes`} className={fieldLabel}>
-                Occasion or allergies <span className="text-white/45">(optional)</span>
-              </label>
-              <input id={`${id}-notes`} name="notes" className={input} />
-            </div>
-          </div>
-        </fieldset>
       </div>
 
-      <div className="mt-6 flex flex-col gap-4 border-t border-gold/20 pt-5 sm:flex-row sm:items-center sm:justify-between">
+      <fieldset hidden={stage !== 2} className={intro ? `mt-6 border-t pt-6 ${divider}` : ""}>
+        <Step n={4}>Your details</Step>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div>
+            <label htmlFor={`${id}-name`} className={fieldLabel}>
+              Name
+            </label>
+            <input
+              id={`${id}-name`}
+              name="name"
+              autoComplete="name"
+              required
+              aria-invalid={!!errors.name}
+              aria-describedby={errors.name ? `${id}-name-error` : undefined}
+              className={input}
+            />
+            {errors.name && (
+              <p id={`${id}-name-error`} className={errorText}>
+                {errors.name}
+              </p>
+            )}
+          </div>
+          <div>
+            <label htmlFor={`${id}-phone`} className={fieldLabel}>
+              Phone number
+            </label>
+            <input
+              id={`${id}-phone`}
+              name="phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              required
+              aria-invalid={!!errors.phone}
+              aria-describedby={errors.phone ? `${id}-phone-error` : undefined}
+              className={input}
+            />
+            {errors.phone && (
+              <p id={`${id}-phone-error`} className={errorText}>
+                {errors.phone}
+              </p>
+            )}
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor={`${id}-notes`} className={fieldLabel}>
+              Occasion or allergies <span className="text-subtle">(optional)</span>
+            </label>
+            <input id={`${id}-notes`} name="notes" className={input} />
+          </div>
+        </div>
+      </fieldset>
+
+      <div className={`mt-6 flex flex-col gap-4 border-t pt-5 sm:flex-row sm:items-center sm:justify-between ${divider}`}>
         <div>
-          <p className="font-heading text-20 font-bold text-white">
+          <p className="font-heading text-24 text-ink">
             {date ? `${summaryFormat.format(date)}${time ? `, ${time}` : ""}` : "Choose a date and time"}
           </p>
-          <p className="mt-1 text-14 text-sand">{guestsLabel(guests)}</p>
+          <p className="mt-1 text-14 text-body">{guestsLabel(guests)}</p>
         </div>
-        <button
-          type="submit"
-          className="group flex h-11 w-fit cursor-pointer items-center gap-3 bg-gold px-7 text-12 font-medium tracking-widest whitespace-nowrap text-forest-night uppercase outline-gold transition-colors duration-150 ease-brand hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-4"
-        >
-          Reserve
-          <svg
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.5}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden
-            className="size-4 transition-transform duration-150 ease-brand group-hover:translate-x-0.5"
-          >
-            <path d="M3 8h10M9 4l4 4-4 4" />
-          </svg>
-        </button>
+        <div className="flex gap-2">
+          {stage === 2 && (
+            <button type="button" onClick={back} className={`${secondaryButton} cursor-pointer`}>
+              Back
+            </button>
+          )}
+          <button type="submit" className={`${primaryButton} cursor-pointer`}>
+            {stage === 1 ? "Continue" : "Reserve"}
+            <Arrow />
+          </button>
+        </div>
       </div>
       {/* the privacy notice where the details are collected; new tab, so a booking in progress isn't lost */}
-      <p className="mt-4 text-12 leading-[1.5] text-pretty text-sand/70">
+      <p hidden={stage !== 2} className="mt-4 text-12 leading-[1.5] text-pretty text-subtle">
         We use your details to manage your booking. See our{" "}
-        <Link href="/privacy" target="_blank" className="text-sand underline decoration-gold/50 underline-offset-4 transition-colors duration-150 ease-brand hover:text-white hover:decoration-gold">
+        <Link href="/privacy" target="_blank" className="text-body underline decoration-green/40 underline-offset-4 transition-colors duration-150 ease-brand hover:text-ink hover:decoration-green">
           Privacy Policy<span className="sr-only"> (opens in a new tab)</span>
         </Link>{" "}
         and{" "}
-        <Link href="/booking-policy" target="_blank" className="text-sand underline decoration-gold/50 underline-offset-4 transition-colors duration-150 ease-brand hover:text-white hover:decoration-gold">
+        <Link href="/booking-policy" target="_blank" className="text-body underline decoration-green/40 underline-offset-4 transition-colors duration-150 ease-brand hover:text-ink hover:decoration-green">
           Booking Policy<span className="sr-only"> (opens in a new tab)</span>
         </Link>
         .

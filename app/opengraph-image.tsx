@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import { ImageResponse } from "next/og";
 import { emblemPaths, rulePaths, viewBoxes, wordmarkPaths } from "@/components/logo-paths";
 
@@ -6,16 +5,11 @@ export const alt = "NALA — Royal Indian Cuisine";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const gold = "#b4a37e";
-const night = "#171d15"; // forest-night
+const green = "#2d6a4f";
+const mint = "#eef4ee";
 
-// Share image for every page: the NALA logo in gold inside the site's royal double frame,
-// with diamond markers at the corners (as on the booking box).
+// Share image for every page: the NALA logo in green on a soft green card, on white.
 export default function OpengraphImage() {
-  const diamond = (position: CSSProperties) => (
-    <div style={{ position: "absolute", width: 14, height: 14, background: gold, transform: "rotate(45deg)", ...position }} />
-  );
-
   return new ImageResponse(
     (
       <div
@@ -23,21 +17,22 @@ export default function OpengraphImage() {
           width: "100%",
           height: "100%",
           display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          position: "relative",
-          background: night,
+          padding: 40,
+          background: "#ffffff",
         }}
       >
-        <div style={{ position: "absolute", top: 40, left: 40, right: 40, bottom: 40, display: "flex", border: "2px solid rgba(180,163,126,0.5)" }} />
-        <div style={{ position: "absolute", top: 52, left: 52, right: 52, bottom: 52, display: "flex", border: "1px solid rgba(180,163,126,0.2)" }} />
-        {diamond({ top: 34, left: 34 })}
-        {diamond({ top: 34, right: 34 })}
-        {diamond({ bottom: 34, left: 34 })}
-        {diamond({ bottom: 34, right: 34 })}
-
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-          <svg viewBox={viewBoxes.full} width={420} height={279} fill={gold}>
+        <div
+          style={{
+            flex: 1,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            background: mint,
+            borderRadius: 48,
+          }}
+        >
+          <svg viewBox={viewBoxes.full} width={400} height={266} fill={green}>
             {emblemPaths.map((d, i) => (
               <path key={`e${i}`} d={d} />
             ))}
@@ -50,7 +45,7 @@ export default function OpengraphImage() {
               <path key={`w${i}`} d={d} />
             ))}
           </svg>
-          <div style={{ marginTop: 44, fontSize: 26, letterSpacing: 12, color: gold, textTransform: "uppercase" }}>
+          <div style={{ marginTop: 40, fontSize: 26, letterSpacing: 8, color: green, textTransform: "uppercase" }}>
             Royal Indian Cuisine
           </div>
         </div>

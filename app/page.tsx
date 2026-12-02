@@ -14,9 +14,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
+// data-dark-hero: the banner runs up behind the header, which goes clear over it (on-hero, in
+// globals.css)
 export default function Home() {
   return (
-    <main>
+    <main data-dark-hero>
       <RestaurantJsonLd />
       <Hero />
       <Statement />
@@ -24,7 +26,7 @@ export default function Home() {
       <SignatureDishes />
       <MenuPreview />
       <Reservation />
-      <Faq />
+      <Faq standalone />
       <Testimonials />
       <Gallery />
     </main>

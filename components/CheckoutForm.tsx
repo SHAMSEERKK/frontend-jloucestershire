@@ -5,11 +5,10 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { clearCart, useCart, type CartLine } from "./cart";
 import CheckoutSummary from "./CheckoutSummary";
-import { Arrow, ConfirmationPending, goldButton } from "./Confirmation";
-import { errorText, fieldLabel, input, label, textarea } from "./form-styles";
+import { Arrow, ConfirmationPending, primaryButton } from "./Confirmation";
+import { box, errorText, fieldLabel, input, label, textarea } from "./form-styles";
 import { currency } from "./menu-data";
 import { orderConfirmedPath, orderHandoff, orderPath, orderSettings, type PlacedOrder } from "./order-data";
-import RoyalFrame from "./RoyalFrame";
 
 type Field = "name" | "email" | "whatsapp" | "address";
 // the order the fields appear in, so the first one with a problem gets the focus
@@ -31,13 +30,13 @@ const tidyAddress = (address: string) =>
     .replace(/\s+/g, " ")
     .replace(postcodePattern, (_, outward: string, inward: string) => `${outward} ${inward}`.toUpperCase());
 
-// sharp gold buttons, as across the site; the full-width ones put the total at the far end
-const placeButton = `${goldButton} w-full cursor-pointer justify-between disabled:cursor-wait disabled:bg-gold/60 aria-disabled:cursor-not-allowed aria-disabled:bg-gold/40 aria-disabled:hover:bg-gold/40`;
+// the site's green pill buttons; the full-width ones put the total at the far end
+const placeButton = `${primaryButton} w-full cursor-pointer justify-between disabled:cursor-wait disabled:bg-primary/60 aria-disabled:cursor-not-allowed aria-disabled:bg-primary/40 aria-disabled:hover:bg-primary/40`;
 // focused fields stay clear of the header above and, on phones, the Place order bar below
 const fieldScroll = "scroll-mt-40 scroll-mb-36 lg:scroll-mb-8";
-const hint = "mt-1.5 text-12 text-pretty text-sand/70";
+const hint = "mt-1.5 text-12 text-pretty text-subtle";
 const textLink =
-  "text-sand underline decoration-gold/50 underline-offset-4 outline-gold transition-colors duration-150 ease-brand hover:text-white hover:decoration-gold focus-visible:outline-2 focus-visible:outline-offset-2";
+  "text-body underline decoration-green/40 underline-offset-4 outline-green transition-colors duration-150 ease-brand hover:text-ink hover:decoration-green focus-visible:outline-2 focus-visible:outline-offset-2";
 
 type Snapshot = { lines: CartLine[]; subtotal: number };
 
@@ -118,20 +117,19 @@ export default function CheckoutForm() {
   if (!lines.length) {
     return (
       <div className="lg:col-span-7">
-        <div className="relative border border-gold/40 px-6 py-12 text-center sm:px-12">
-          <RoyalFrame />
+        <div className="rounded-3xl bg-mint px-6 py-12 text-center sm:px-12">
           <p className={label}>Your order</p>
           <h2
             id={`${id}-empty`}
             tabIndex={-1}
-            className="mt-3 text-28 leading-[1.25] tracking-[-0.02em] text-balance text-white outline-none sm:text-32"
+            className="mt-3 text-40 leading-[1.1] text-balance text-ink outline-none sm:text-48"
           >
             Your cart is empty
           </h2>
-          <p className="mx-auto mt-3 max-w-100 text-16 leading-[1.5] text-pretty text-sand">
+          <p className="mx-auto mt-3 max-w-100 text-16 leading-[1.5] text-pretty text-body">
             Choose a few dishes from the menu, and they&rsquo;ll be waiting here when you&rsquo;re ready to order.
           </p>
-          <Link href={orderPath} className={`${goldButton} mx-auto mt-7 w-fit`}>
+          <Link href={orderPath} className={`${primaryButton} mx-auto mt-7 w-fit`}>
             Order Online
             <Arrow />
           </Link>
@@ -223,10 +221,10 @@ export default function CheckoutForm() {
         id={`${id}-shortfall-${layout}`}
         data-shortfall={id}
         tabIndex={-1}
-        className="text-14 text-pretty text-sand outline-none"
+        className="text-14 text-pretty text-body outline-none"
       >
         Our minimum for delivery is {currency.format(orderSettings.deliveryMinimum)}. Add{" "}
-        <span className="text-white tabular-nums">{currency.format(shortfall)}</span> more to place your order.{" "}
+        <span className="text-ink tabular-nums">{currency.format(shortfall)}</span> more to place your order.{" "}
         <Link href={orderPath} className={textLink}>
           Add more dishes
         </Link>
@@ -282,9 +280,8 @@ export default function CheckoutForm() {
           aria-labelledby={`${id}-title`}
           className="mt-8 lg:col-span-7 lg:col-start-1 lg:row-start-2 lg:mt-0"
         >
-          {/* framed like the booking and enquiry forms */}
-          <fieldset disabled={!!placed} className="relative min-w-0 border border-gold/40 p-5 sm:p-7 lg:p-8">
-            <RoyalFrame />
+          {/* on a card like the booking and enquiry forms */}
+          <fieldset disabled={!!placed} className={`min-w-0 ${box}`}>
             <p id={`${id}-title`} className={label}>
               Delivery details
             </p>
@@ -346,12 +343,12 @@ export default function CheckoutForm() {
             </div>
           </fieldset>
 
-          <p className="mt-6 flex items-center gap-3 text-14 text-pretty text-sand">
-            <span aria-hidden className="size-1.5 shrink-0 rotate-45 bg-gold" />
+          <p className="mt-6 flex items-center gap-2.5 text-14 text-pretty text-body">
+            <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-green" />
             {orderSettings.payment}
           </p>
           {/* the privacy notice where the details are collected; new tab, so the order isn't lost */}
-          <p className="mt-3 text-12 leading-[1.5] text-pretty text-sand/70">
+          <p className="mt-3 text-12 leading-[1.5] text-pretty text-subtle">
             We use your details only to deliver your order and keep you updated about it. See our{" "}
             <Link href="/privacy" target="_blank" className={textLink}>
               Privacy Policy<span className="sr-only"> (opens in a new tab)</span>
@@ -360,8 +357,8 @@ export default function CheckoutForm() {
           </p>
         </form>
 
-        {/* comes to rest at the foot of the page, against the footer's matching forest-night */}
-        <div className="sticky bottom-0 z-30 -mx-4 mt-8 -mb-section grid gap-2.5 border-t border-gold/30 bg-forest-night px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:-mx-10 sm:px-10 lg:hidden">
+        {/* comes to rest at the foot of the page, just above the closing call to action */}
+        <div className="sticky bottom-0 z-30 -mx-4 mt-8 -mb-section grid gap-2.5 rounded-t-3xl border-t border-line bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-0.5rem_2rem_rgb(0_0_0/0.5)] sm:-mx-10 sm:px-10 lg:hidden">
           {shortfallNote("phone")}
           {placeOrder("phone")}
         </div>

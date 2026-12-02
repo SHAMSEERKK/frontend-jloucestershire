@@ -4,18 +4,17 @@ import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 import BookingButton from "./BookingButton";
 import { messageHandoff, sentPath } from "./enquiry-message";
-import { box, chip, errorText, fieldLabel, input, label, textarea } from "./form-styles";
+import { box, chip, divider, errorText, fieldLabel, input, label, textarea } from "./form-styles";
 import { details } from "./restaurant-details";
-import RoyalFrame from "./RoyalFrame";
 
 // placeholder — confirm the enquiry topics with NALA
 const topics = ["General", "Large group", "Celebration", "Feedback"];
 
 type Field = "name" | "email" | "message";
 
-const heading = "mt-4 text-28 leading-[1.25] tracking-[-0.02em] text-balance text-white sm:text-40";
+const heading = "mt-4 text-36 leading-[1.1] text-balance text-ink sm:text-48";
 
-// The booking form's frame and fields, for everything that isn't a booking. A valid message is
+// The booking form's card and fields, for everything that isn't a booking. A valid message is
 // handed to the thank-you page (/contact/sent), which then opens.
 export default function EnquiryForm() {
   const router = useRouter();
@@ -54,7 +53,6 @@ export default function EnquiryForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate aria-labelledby={`${id}-title`} className={box}>
-      <RoyalFrame />
       <div className="lg:flex lg:items-end lg:justify-between lg:gap-10">
         <div>
           <p data-reveal="rise" className={label}>Enquiries</p>
@@ -62,16 +60,16 @@ export default function EnquiryForm() {
             Send us a message
           </h2>
         </div>
-        <p data-reveal="rise" className="mt-4 max-w-88 text-16 leading-[1.5] text-pretty text-sand lg:mt-0">
+        <p data-reveal="rise" className="mt-4 max-w-88 text-16 leading-[1.5] text-pretty text-body lg:mt-0">
           Looking for a table? The quickest way is{" "}
-          <BookingButton className="text-white underline decoration-gold/50 underline-offset-4 transition-colors duration-150 ease-brand hover:text-gold">
+          <BookingButton className="text-ink underline decoration-green/40 underline-offset-4 transition-colors duration-150 ease-brand hover:text-green">
             Reserve a Table
           </BookingButton>
           . For anything else, write to us here.
         </p>
       </div>
 
-      <div className="mt-6 grid gap-8 border-t border-gold/20 pt-6 lg:grid-cols-2 lg:gap-10">
+      <div className={`mt-6 grid gap-8 border-t pt-6 lg:grid-cols-2 lg:gap-10 ${divider}`}>
         <div className="grid content-start gap-4">
           <div>
             <label htmlFor={`${id}-name`} className={fieldLabel}>
@@ -115,7 +113,7 @@ export default function EnquiryForm() {
           </div>
           <div>
             <label htmlFor={`${id}-phone`} className={fieldLabel}>
-              Phone number <span className="text-white/45">(optional)</span>
+              Phone number <span className="text-subtle">(optional)</span>
             </label>
             <input
               id={`${id}-phone`}
@@ -170,12 +168,12 @@ export default function EnquiryForm() {
         </div>
       </div>
 
-      <div className="mt-6 flex flex-col gap-4 border-t border-gold/20 pt-5 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-14 text-sand">
+      <div className={`mt-6 flex flex-col gap-4 border-t pt-5 sm:flex-row sm:items-center sm:justify-between ${divider}`}>
+        <p className="text-14 text-body">
           Prefer to talk? Call us on{" "}
           <a
             href={`tel:${details.phone.replaceAll(" ", "")}`}
-            className="text-white transition-colors duration-150 ease-brand hover:text-gold"
+            className="text-ink transition-colors duration-150 ease-brand hover:text-green"
           >
             {details.phone}
           </a>
@@ -183,7 +181,7 @@ export default function EnquiryForm() {
         </p>
         <button
           type="submit"
-          className="group flex h-11 w-fit cursor-pointer items-center gap-3 bg-gold px-7 text-12 font-medium tracking-widest whitespace-nowrap text-forest-night uppercase outline-gold transition-colors duration-150 ease-brand hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-4"
+          className="group flex h-12 w-fit cursor-pointer items-center gap-2.5 rounded-full bg-primary px-6 text-15 font-medium whitespace-nowrap text-on-primary outline-green transition-colors duration-150 ease-brand hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-4"
         >
           Send Message
           <svg

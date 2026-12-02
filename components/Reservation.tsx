@@ -1,31 +1,31 @@
+import Image from "next/image";
 import ReservationForm from "./ReservationForm";
 
-// Standard section spacing, like every other section. A /#reserve link lands it just below
-// the compact sticky header.
+// The booking section, on the linen: the title beside the form, in an outlined card. A /#reserve link
+// lands it just below the compact sticky header.
 export default function Reservation() {
   return (
-    <section id="reserve" className="scroll-mt-header-compact bg-forest-night">
-      <div className="container-fill py-section">
-        <ReservationForm
-          intro={
-            <>
-              <div>
-                <p data-reveal="rise" className="text-11 font-medium tracking-widest text-gold uppercase">
-                  Reservations
-                </p>
-                <h2
-                  data-reveal="lines"
-                  className="mt-4 text-28 leading-[1.25] tracking-[-0.02em] text-balance text-white sm:text-40"
-                >
-                  Reserve a Table
-                </h2>
-              </div>
-              <p data-reveal="lines" className="mt-4 max-w-88 text-16 leading-[1.5] text-pretty text-sand lg:mt-0">
-                Choose a date and time, leave your name and number, and we&rsquo;ll call to confirm your table.
-              </p>
-            </>
-          }
-        />
+    <section id="reserve" className="relative isolate scroll-mt-header-compact overflow-hidden bg-background">
+      {/* the banner's linen, pre-blurred in the file (100px gaussian, not a CSS filter), tinted and dimmed
+          further so the form reads clearly over it */}
+      <div aria-hidden className="absolute inset-0 -z-10">
+        <Image src="/images/dark-linen-tablecloth-blurred.jpg" alt="" fill sizes="100vw" className="object-cover" />
+        <div className="absolute inset-0 bg-green mix-blend-color" />
+        <div className="absolute inset-0 bg-background/75" />
+      </div>
+
+      <div className="container-fill grid gap-10 py-section lg:grid-cols-12 lg:gap-x-10">
+        <div className="lg:col-span-5">
+          <h2 data-reveal="lines" className="text-56 leading-none text-ink sm:text-80 lg:text-96">
+            Reserve <em>a table</em>
+          </h2>
+          <p data-reveal="lines" className="mt-6 max-w-[26rem] text-16 leading-[1.6] text-pretty text-body sm:text-18">
+            Choose a date and time, leave your name and number, and we&rsquo;ll call to confirm your table.
+          </p>
+        </div>
+        <div data-reveal="rise" className="lg:col-span-7">
+          <ReservationForm className="rounded-3xl border border-line-strong bg-background/80 p-5 backdrop-blur-sm sm:p-8" />
+        </div>
       </div>
     </section>
   );

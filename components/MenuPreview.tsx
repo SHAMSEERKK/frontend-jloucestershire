@@ -1,123 +1,97 @@
 import Image from "next/image";
 import Link from "next/link";
-import { outlineButton } from "./Confirmation";
-import MenuDish from "./MenuDish";
-import { dish } from "./menu-data";
-import { menuArchPath } from "./pattern-paths";
+import { Arrow, primaryButton, secondaryButton } from "./Confirmation";
+import { Chilli } from "./MenuDish";
+import { currency, dish } from "./menu-data";
 import { details } from "./restaurant-details";
 
-// a taste of the menu: three appetisers and three curries
-const courses = [
-  {
-    name: "Appetisers",
-    note: "Small plates to share while you decide on the rest.",
-    dishes: ["Jhinga Til-Tala", "NALA’s 65", "Hara Bhara Kebab"].map(dish),
-  },
-  {
-    name: "Curries",
-    note: "Best with rice, naan or a flaky Kerala parotta, ordered on the side.",
-    dishes: ["Angamaly Chicken Curry", "Malabar King Fish Curry", "Dal Makhani"].map(dish),
-  },
-];
+// a taste of the menu: three appetisers and three curries, each with a placeholder photo of a plate seen
+// from above — stand-ins from the image library (see public/images/manifest.json), not NALA's dishes
+const dishes = [
+  { name: "Jhinga Til-Tala", image: "langoustine-crudo-on-a-pale-blue-plate" },
+  { name: "NALA’s 65", image: "sliced-duck-breast-on-a-grey-plate" },
+  { name: "Hara Bhara Kebab", image: "heirloom-tomatoes-with-burrata-on-a-green-plate" },
+  { name: "Angamaly Chicken Curry", image: "seared-scallops-with-hazelnuts-on-a-cream-plate" },
+  { name: "Malabar King Fish Curry", image: "black-cod-with-greens-in-a-white-bowl" },
+  { name: "Dal Makhani", image: "beetroot-tartare-on-a-black-plate" },
+].map(({ name, image }) => ({ ...dish(name), image: `/images/${image}.jpg` }));
 
+const numerals = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+const dietLabel = { veg: "Veg", vegan: "Vegan" };
+const spiceLabel = { 1: "Spiced", 2: "Hot" };
+
+// "Tonight": the hours and the ways in beside a numbered list of dishes, each on its own ruled line with
+// its plate in a small round photo.
 export default function MenuPreview() {
-  // forest-night at 40% over the page: a step darker than the sections above, lighter than Reservation
   return (
-    <section className="bg-forest-night/40">
-      <div className="container-fill grid gap-16 py-section lg:grid-cols-12 lg:gap-x-10">
-        <div className="lg:col-span-5">
-          {/* desktop: the photo holds still while the menu scrolls past beside it, narrowed on
-              short screens so the whole arch stays in view while it does */}
-          <div className="relative max-w-104 lg:sticky lg:top-[calc(var(--spacing-header-compact)+2.75rem)] lg:max-w-[calc((100svh-var(--spacing-header-compact)-5.5rem)*3/4)]">
-            <svg
-              viewBox="0 0 300 400"
-              preserveAspectRatio="none"
-              aria-hidden
-              data-reveal-outline
-              className="absolute -top-3 -left-3 h-[calc(100%+1.5rem)] w-[calc(100%+1.5rem)] overflow-visible text-gold"
-            >
-              <path d={menuArchPath} fill="none" stroke="currentColor" vectorEffect="non-scaling-stroke" />
-            </svg>
-            {/* the photo opens inside its gold outline; the wrapper keeps the reveal's mask off the arch clip */}
-            <div data-reveal="image" className="overflow-hidden">
-              <div className="relative aspect-3/4 bg-surface [clip-path:url(#menu-arch)]">
-                <Image
-                  src="/images/the-dining-room-in-the-evening-tables-laid-by-a-tall-sash-wi.jpg"
-                  alt="A table laid for dinner by candlelight beside a tall window"
-                  fill
-                  sizes="(min-width: 1024px) 36vw, (min-width: 640px) 26rem, 92vw"
-                  className="object-cover object-[42%_50%] motion-safe:animate-settle"
-                />
-              </div>
+    <section className="border-t border-line bg-mint">
+      <div className="container-fill grid gap-12 py-section lg:grid-cols-12 lg:gap-x-10">
+        <div className="lg:col-span-4">
+          {/* desktop: holds still while the list scrolls past beside it */}
+          <div className="lg:sticky lg:top-[calc(var(--spacing-header-compact)+2rem)]">
+            <h2 data-reveal="lines" className="text-80 text-ink italic sm:text-96">
+              Tonight
+            </h2>
+            <p data-reveal="lines" className="mt-6 max-w-[24rem] text-16 leading-[1.6] text-pretty text-body">
+              À la carte, from the Malabar coast to the tandoor. Here is a taste; the full menu adds biryanis, dosas and
+              the pub classics, reimagined.
+            </p>
+            <p data-reveal="rise" className="mt-7 flex flex-wrap items-baseline gap-x-3">
+              <span className="font-heading text-44 leading-none text-ink">{details.dinner}</span>
+              <span className="text-14 text-subtle">{details.days}</span>
+            </p>
+            <div data-reveal="rise" className="mt-8 flex flex-wrap items-center gap-3">
+              <Link href="/menu" className={primaryButton}>
+                View the full menu
+                <Arrow />
+              </Link>
+              <Link href="/order" className={secondaryButton}>
+                Order online
+              </Link>
             </div>
-            <svg aria-hidden className="absolute size-0">
-              <clipPath id="menu-arch" clipPathUnits="objectBoundingBox">
-                <path d={menuArchPath} transform={`scale(${1 / 300} ${1 / 400})`} />
-              </clipPath>
-            </svg>
           </div>
         </div>
 
-        <div className="lg:col-span-6 lg:col-start-7">
-          <p data-reveal="rise" className="text-11 font-medium tracking-widest text-gold uppercase">On Tonight</p>
-          {/* type, spacing and buttons follow the hero */}
-          <h2
-            data-reveal="lines"
-            className="mt-4 text-28 leading-[1.25] tracking-[-0.02em] text-balance text-white sm:text-40"
-          >
-            Dinner is served
-          </h2>
-          <p data-reveal="lines" className="mt-4 max-w-[27rem] text-16 leading-[1.5] text-pretty text-sand">
-            À la carte, from the Malabar coast to the tandoor. Here is a taste; the full menu adds biryanis, dosas and
-            the pub classics, reimagined.
-          </p>
-          <p data-reveal="rise" className="mt-4 text-14 text-sand">
-            {details.days}, {details.dinner}
-          </p>
-
-          {courses.map((course) => (
-            <div key={course.name} className="mt-14 sm:mt-16">
-              <h3
-                data-reveal="rise"
-                className="flex items-center gap-3 font-sans text-11 font-medium tracking-widest text-gold uppercase"
-              >
-                <span aria-hidden className="size-1.5 rotate-45 bg-gold" />
-                {course.name}
-              </h3>
-              <p data-reveal="lines" className="mt-3 text-16 leading-[1.5] text-pretty text-sand">{course.note}</p>
-              <ul data-reveal="stagger" className="mt-6">
-                {course.dishes.map((item) => (
-                  <MenuDish key={item.name} dish={item} level={4} />
-                ))}
-              </ul>
-            </div>
-          ))}
-
-          <div data-reveal="rise" className="mt-6 flex flex-wrap items-center gap-3">
-            {/* the site's standard buttons: solid gold, then gold outline */}
-            <Link
-              href="/menu"
-              className="group flex h-11 items-center gap-3 bg-gold px-7 text-12 font-medium tracking-widest whitespace-nowrap text-forest-night uppercase outline-gold transition-colors duration-150 ease-brand hover:bg-cream focus-visible:outline-2 focus-visible:outline-offset-4"
+        <ol data-reveal="stagger" className="lg:col-span-7 lg:col-start-6">
+          {dishes.map((item, i) => (
+            <li
+              key={item.name}
+              className="grid grid-cols-[3.5rem_1fr_auto] items-center gap-x-4 border-b border-line py-6 first:pt-0 sm:grid-cols-[3rem_5rem_1fr_auto] sm:gap-x-6 sm:py-7"
             >
-              View the Full Menu
-              <svg
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.5}
-                strokeLinecap="round"
-                strokeLinejoin="round"
+              {/* phones leave out the numerals, to give the names room */}
+              <span aria-hidden className="hidden font-heading text-18 text-subtle italic sm:block">
+                {numerals[i]}
+              </span>
+              <span
                 aria-hidden
-                className="size-4 transition-transform duration-150 ease-brand group-hover:translate-x-0.5"
+                className="relative aspect-square overflow-hidden rounded-full bg-card shadow-[0_0.75rem_1.5rem_rgb(0_0_0/0.45),0_0.25rem_0.5rem_rgb(0_0_0/0.3)]"
               >
-                <path d="M3 8h10M9 4l4 4-4 4" />
-              </svg>
-            </Link>
-            <Link href="/order" className={outlineButton}>
-              Order Online
-            </Link>
-          </div>
-        </div>
+                <Image src={item.image} alt="" fill sizes="5rem" className="scale-110 object-cover" />
+              </span>
+              <div className="min-w-0">
+                <h3 className="text-28 leading-tight text-ink sm:text-32">
+                  {item.name}
+                  {(item.diet || item.spice) && (
+                    <span className="ml-2.5 inline-flex items-center gap-1.5 align-[0.3em] font-sans text-11 font-medium tracking-widest text-green uppercase">
+                      {item.diet && <span>{dietLabel[item.diet]}</span>}
+                      {item.spice && (
+                        <span role="img" aria-label={spiceLabel[item.spice]} className="inline-flex">
+                          {Array.from({ length: item.spice }, (_, n) => (
+                            <Chilli key={n} className="size-3" />
+                          ))}
+                        </span>
+                      )}
+                    </span>
+                  )}
+                </h3>
+                {item.description && <p className="mt-1.5 text-14 leading-[1.5] text-pretty text-subtle">{item.description}</p>}
+              </div>
+              <span className="font-heading text-24 text-ink tabular-nums">
+                {typeof item.price === "number" ? currency.format(item.price) : `from ${currency.format(Math.min(...item.price.map((o) => o.price)))}`}
+              </span>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );
