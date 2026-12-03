@@ -282,7 +282,7 @@ export default function HeroTable() {
       onBlur={() => (paused.current = false)}
       className="relative -mt-header h-svh min-h-[40rem] overflow-hidden bg-night text-white outline-white focus-visible:outline-2 focus-visible:-outline-offset-4 [--d:min(175vw,80svh)] [--front:270deg] sm:[--d:min(150vw,80svh)] lg:min-h-[36rem] lg:[--d:min(140svh,92vw)] lg:[--front:180deg]"
     >
-      <h1 className="sr-only">NALA, royal Indian cuisine on King’s Road, Chelsea</h1>
+      <h1 className="sr-only">NALA, royal Indian cuisine on Worcester Street, Gloucester</h1>
 
       {/* the linen, drained to the page's near-black so only its folds show; darker still behind the copy */}
       <div data-hero-intro="linen" aria-hidden className="absolute inset-0">
