@@ -21,8 +21,8 @@ type PolicyPageProps = {
 export default function PolicyPage({ href, title, updated, intro, children }: PolicyPageProps) {
   return (
     <main data-dark-hero>
-      {/* placeholder photo — a stand-in from the image library */}
-      <PageBanner image="/images/the-seed-merchants-drawers-along-the-back-wall-of-the-dining.jpg" eyebrow="Policies" title={title} size="short">
+      {/* NALA’s own photo (see public/images/nala-*) */}
+      <PageBanner image="/images/nala-table-of-shared-plates.jpg" eyebrow="Policies" title={title} size="short">
         <div data-reveal="rise" className={`mt-5 max-w-160 text-16 leading-[1.6] text-pretty text-body sm:text-18 ${prose}`}>
           {intro}
         </div>

@@ -46,9 +46,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
 export default function MenuPage() {
   return (
     <main data-dark-hero>
-      {/* placeholder photo — a stand-in from the image library */}
+      {/* NALA’s own photo (see public/images/nala-*) */}
       <PageBanner
-        image="/images/hand-chopped-beef-tartare-with-a-cured-egg-yolk.jpg"
+        image="/images/nala-table-laid-for-a-feast.jpg"
         imagePosition="object-[50%_65%]"
         page="Menu"
         title={

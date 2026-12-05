@@ -5,15 +5,15 @@ import { Chilli } from "./MenuDish";
 import { currency, dish } from "./menu-data";
 import { details } from "./restaurant-details";
 
-// a taste of the menu: three appetisers and three curries, each with a placeholder photo of a plate seen
-// from above — stand-ins from the image library (see public/images/manifest.json), not NALA's dishes
+// a taste of the menu: four starters and two mains, each with NALA's own photo of the plate seen from
+// above (the same round crops as the home page's table)
 const dishes = [
-  { name: "Jhinga Til-Tala", image: "langoustine-crudo-on-a-pale-blue-plate" },
-  { name: "NALA’s 65", image: "sliced-duck-breast-on-a-grey-plate" },
-  { name: "Hara Bhara Kebab", image: "heirloom-tomatoes-with-burrata-on-a-green-plate" },
-  { name: "Angamaly Chicken Curry", image: "seared-scallops-with-hazelnuts-on-a-cream-plate" },
-  { name: "Malabar King Fish Curry", image: "black-cod-with-greens-in-a-white-bowl" },
-  { name: "Dal Makhani", image: "beetroot-tartare-on-a-black-plate" },
+  { name: "Jhinga Til-Tala", image: "nala-plate-jhinga-til-tala" },
+  { name: "NALA’s 65", image: "nala-plate-nalas-65" },
+  { name: "Samosa Chana Chaat", image: "nala-plate-samosa-chana-chaat" },
+  { name: "Devil Chicken", image: "nala-plate-devil-chicken" },
+  { name: "NALA Special Thalassery Biryani", image: "nala-thalassery-biryani-in-a-clay-pot" },
+  { name: "Noodles", image: "nala-noodles-in-a-black-bowl" },
 ].map(({ name, image }) => ({ ...dish(name), image: `/images/${image}.jpg` }));
 
 const numerals = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];

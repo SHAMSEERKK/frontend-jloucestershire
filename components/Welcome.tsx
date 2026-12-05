@@ -8,7 +8,7 @@ export default function Welcome() {
   return (
     <section className="relative isolate overflow-hidden bg-background">
       <Image
-        src="/images/chef-plating-a-dish-under-the-pass-lamp.jpg"
+        src="/images/nala-chef-at-the-pass-wide.jpg"
         alt=""
         fill
         sizes="100vw"
@@ -41,8 +41,8 @@ export default function Welcome() {
           className="relative hidden aspect-4/5 rotate-2 overflow-hidden rounded-2xl bg-mint shadow-[0_2rem_4rem_-1rem_rgb(0_0_0/0.6)] lg:col-span-4 lg:col-start-9 lg:block lg:self-center"
         >
           <Image
-            src="/images/chefs-plating-at-the-pass-under-copper-lamps.jpg"
-            alt="Chefs plating dishes at the pass under copper lamps"
+            src="/images/nala-thalassery-biryani-lid-lifted-portrait.jpg"
+            alt="The lid lifted off a pot of Thalassery biryani, with raita, pickle and pappadoms"
             fill
             sizes="30vw"
             className="object-cover"
@@ -51,7 +51,7 @@ export default function Welcome() {
             <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden className="size-3.5 shrink-0 text-green">
               <path d="M8 0c.4 3.9 2.1 6.6 8 8-5.9 1.4-7.6 4.1-8 8-.4-3.9-2.1-6.6-8-8 5.9-1.4 7.6-4.1 8-8Z" />
             </svg>
-            The tandoor is lit hours before service
+            Biryani sealed and slow-cooked on dum
           </figcaption>
         </figure>
       </div>

@@ -12,10 +12,10 @@ export default function Celebrations() {
   return (
     <section aria-labelledby="celebrations-title" className="bg-background">
       <div className="container-fill grid items-center gap-12 pb-section lg:grid-cols-12 lg:gap-x-10">
-        {/* placeholder photo — a stand-in from the image library */}
+        {/* NALA’s own photo (see public/images/nala-*) */}
         <Photo
-          src="/images/the-seed-rooms-long-table-by-candlelight-beside-the-old-seed.jpg"
-          alt="A long table set by candlelight for a private dinner"
+          src="/images/nala-table-laid-for-a-feast.jpg"
+          alt="A table laid with NALA starters to share"
           sizes="(min-width: 1024px) 40vw, (min-width: 640px) 28rem, 92vw"
           className="max-w-md lg:col-span-5 lg:max-w-none"
           imageClassName="motion-safe:animate-settle"

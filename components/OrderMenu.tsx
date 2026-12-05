@@ -123,9 +123,9 @@ export default function OrderMenu({ children }: { children?: ReactNode }) {
         {announcement}
       </p>
 
-      {/* placeholder photo — a stand-in from the image library */}
+      {/* NALA’s own photo (see public/images/nala-*) */}
       <PageBanner
-        image="/images/the-counter-from-the-diners-side-chefs-working-at-the-pass.jpg"
+        image="/images/nala-starters-and-burgers-to-share.jpg"
         page="Order Online"
         title={
           <>

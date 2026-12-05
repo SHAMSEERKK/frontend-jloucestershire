@@ -15,9 +15,9 @@ export const metadata: Metadata = {
 export default function Checkout() {
   return (
     <main data-dark-hero>
-      {/* placeholder photo — a stand-in from the image library */}
+      {/* NALA’s own photo (see public/images/nala-*) */}
       <PageBanner
-        image="/images/black-truffle-shaved-over-handmade-pasta.jpg"
+        image="/images/nala-noodles-lifted-from-the-bowl.jpg"
         imagePosition="object-[50%_70%]"
         eyebrow="Checkout"
         title={

@@ -9,27 +9,25 @@ import BookingButton from "./BookingButton";
 import { currency, menu } from "./menu-data";
 import { orderPath } from "./order-data";
 
-// Each dish on the table: its menu name, set as the title with one part in italic, and a placeholder
-// photo of a plate seen from above — stand-ins from the image library (see public/images/manifest.json),
-// not NALA's dishes; replace with the restaurant's own. Description and price come from the menu.
-const plates = [
-  { name: "Avocado Chaat", title: ["Avocado ", "Chaat", ""], image: "heirloom-tomatoes-with-burrata-on-a-green-plate" },
-  { name: "Jhinga Til-Tala", title: ["Jhinga ", "Til-Tala", ""], image: "langoustine-crudo-on-a-pale-blue-plate" },
-  { name: "Samosa Chana Chaat", title: ["Samosa ", "Chana", " Chaat"], image: "beetroot-tartare-on-a-black-plate" },
+// Each dish on the table: its menu name, set as the title with one part in italic, and NALA's own
+// photo of the plate, cropped square and graded for the dark table. The biryani and noodles are from
+// the October 2026 shoot; the rest from the Redhill shoot (the same dishes, as named on the Redhill
+// site). Description and price come from the menu.
+const plates: { name: string; title: string[]; image: string; description?: string }[] = [
   {
-    name: "Kerala Style Scallops Curry",
-    title: ["Kerala Style ", "Scallops", " Curry"],
-    image: "seared-scallops-with-hazelnuts-on-a-cream-plate",
+    name: "NALA Special Thalassery Biryani",
+    title: ["Thalassery ", "Biryani", ""],
+    image: "nala-thalassery-biryani-in-a-clay-pot",
   },
-  { name: "Pani Puri", title: ["Pani ", "Puri", ""], image: "ravioli-with-sage-on-a-white-plate" },
-  { name: "Malabar King Fish Curry", title: ["Malabar ", "King Fish", " Curry"], image: "black-cod-with-greens-in-a-white-bowl" },
-  { name: "Lamb Tawa Fry", title: ["Lamb ", "Tawa", " Fry"], image: "sliced-duck-breast-on-a-grey-plate" },
+  { name: "Noodles", title: ["Wok-Tossed ", "Noodles", ""], image: "nala-noodles-in-a-black-bowl" },
+  { name: "Jhinga Til-Tala", title: ["Jhinga ", "Til-Tala", ""], image: "nala-plate-jhinga-til-tala" },
+  { name: "Samosa Chana Chaat", title: ["Samosa ", "Chana", " Chaat"], image: "nala-plate-samosa-chana-chaat" },
+  { name: "NALA’s 65", title: ["NALA’s ", "65", ""], image: "nala-plate-nalas-65" },
+  { name: "Devil Chicken", title: ["Devil ", "Chicken", ""], image: "nala-plate-devil-chicken" },
   {
-    name: "Chocolate Brownie with Vanilla Ice Cream",
-    title: ["Chocolate ", "Brownie", ""],
-    image: "chocolate-dessert-with-ice-cream-on-a-black-plate",
-    // the printed menu gives this one no description
-    description: "Warm chocolate brownie with vanilla ice cream.",
+    name: "NALA Tandoori Chicken Burger",
+    title: ["Tandoori ", "Chicken", " Burger"],
+    image: "nala-plate-tandoori-chicken-burger",
   },
 ];
 
@@ -284,7 +282,7 @@ export default function HeroTable() {
       onBlur={() => (paused.current = false)}
       className="relative -mt-header h-svh min-h-[40rem] overflow-hidden bg-night text-white outline-white focus-visible:outline-2 focus-visible:-outline-offset-4 [--d:min(175vw,80svh)] [--front:270deg] sm:[--d:min(150vw,80svh)] lg:min-h-[36rem] lg:[--d:min(140svh,92vw)] lg:[--front:180deg]"
     >
-      <h1 className="sr-only">NALA, royal Indian cuisine on King’s Road, Chelsea</h1>
+      <h1 className="sr-only">NALA, royal Indian cuisine on Worcester Street, Gloucester</h1>
 
       {/* the linen, drained to the page's near-black so only its folds show; darker still behind the copy */}
       <div data-hero-intro="linen" aria-hidden className="absolute inset-0">

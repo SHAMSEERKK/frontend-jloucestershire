@@ -1,47 +1,38 @@
 import Image from "next/image";
 import Link from "next/link";
+import { menu } from "./menu-data";
 
-type Dish = { name: string; origin: string; description: string; image: string };
+// NALA's signature dishes, from the menu: `menu` is the dish's name there (its description comes from
+// the menu, so the two never disagree), `title` what the card shows, `origin` where the dish comes from.
+// Every photo is NALA's own: the biryani and noodles from the October 2026 shoot (cropped and graded
+// for the cards), the other four from the Redhill shoot, as the Redhill site uses them.
+type Pick = { menu: string; title: string; origin: string; image: string; description?: string };
 
-// placeholder — replace with NALA's signature dishes; the photos are stand-ins from the image library
-const dishes: Dish[] = [
+const picks: Pick[] = [
   {
-    name: "Nalli Nihari",
-    origin: "Old Delhi",
-    description: "Lamb shank and marrow bone simmered overnight, then finished at dawn with ginger, green chilli and lime.",
-    image: "/images/hogget-autumn-greens-anchovy.jpg",
+    menu: "NALA Special Thalassery Biryani",
+    title: "Thalassery Biryani",
+    origin: "Malabar dum biryani",
+    image: "/images/nala-thalassery-biryani-served-at-the-table.jpg",
   },
   {
-    name: "Kaddu Dum Biryani",
-    origin: "Lucknow",
-    description: "Saffron rice, vegetables and whole spices sealed inside a roasted pumpkin and cooked slowly on dum.",
-    image: "/images/baked-squash-oakley-grain-sage.jpg",
+    menu: "Noodles",
+    title: "Wok-Tossed Noodles",
+    origin: "Indo-Chinese wok",
+    image: "/images/nala-noodles-lifted-from-the-bowl.jpg",
+    // the menu's line is only the choices
+    description: "Noodles tossed hot in the wok with spring onion, peppers and carrot; vegetable, egg or chicken.",
   },
-  {
-    name: "Meen Pollichathu",
-    origin: "Travancore",
-    description: "Whole fish rubbed with red masala and curry leaf, wrapped in banana leaf and charred over coals.",
-    image: "/images/turbot-on-the-bone-for-two.jpg",
-  },
-  {
-    name: "Laal Maas",
-    origin: "Mewar",
-    description: "Mutton slow-cooked with fiery Mathania chillies, garlic and yoghurt, as Rajputana’s hunting kitchens made it.",
-    image: "/images/potatoes-in-beef-fat.jpg",
-  },
-  {
-    name: "Rogan Josh",
-    origin: "Kashmir",
-    description: "Lamb braised in a deep red gravy of Kashmiri chilli, fennel and dry ginger, rich with ghee.",
-    image: "/images/sirloin-five-weeks-bone-marrow.jpg",
-  },
-  {
-    name: "Double ka Meetha",
-    origin: "Hyderabad",
-    description: "Bread fried in ghee and soaked in saffron and cardamom milk, finished with almonds and silver leaf.",
-    image: "/images/brown-butter-tart-creme-fraiche.jpg",
-  },
+  { menu: "Samosa Chana Chaat", title: "Samosa Chana Chaat", origin: "Street-style chaat", image: "/images/nala-chaat-on-a-dark-table.jpg" },
+  { menu: "Jhinga Til-Tala", title: "Jhinga Til-Tala", origin: "Sesame-crusted prawns", image: "/images/nala-crispy-prawns-with-dips.jpg" },
+  { menu: "NALA’s 65", title: "NALA’s 65", origin: "Gunpowder spiced", image: "/images/nala-mixed-starter-platter.jpg" },
+  { menu: "Devil Chicken", title: "Devil Chicken", origin: "Tangy and spicy", image: "/images/nala-glazed-bowl-with-herbs.jpg" },
 ];
+
+const dishes = picks.map((pick) => {
+  const dish = menu.flatMap((course) => course.dishes).find((d) => d.name === pick.menu);
+  return { ...pick, description: pick.description ?? dish?.description ?? "" };
+});
 
 // a small outlined pill, for the details under each dish
 const chip = "inline-flex h-8 items-center gap-1.5 rounded-full border border-line-strong px-3 text-13 text-ink";
@@ -66,19 +57,19 @@ export default function SignatureDishes() {
       <div className="container-fill py-section">
         <div className="lg:flex lg:items-end lg:justify-between lg:gap-10">
           <h2 data-reveal="lines" className="text-40 leading-[1.08] text-balance text-ink sm:text-56 lg:text-64">
-            From six royal kitchens
+            The dishes we’re
             <br />
-            <em>to your table</em>
+            <em>known for</em>
           </h2>
           <p data-reveal="lines" className="mt-5 max-w-[26rem] text-16 leading-[1.6] text-pretty text-body lg:mt-0">
-            Every royal court in India had a dish its cooks were famous for. These six never leave our menu, and we still
-            cook each one the way its court did.
+            From Thalassery biryani lifted from its pot at the table to sesame-crusted Jhinga Til-Tala, these are the
+            six our guests come back for, and every one is on our menu.
           </p>
         </div>
 
         <ul className="mt-12 grid gap-5 sm:mt-16 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {dishes.map((dish) => (
-            <li key={dish.name} data-reveal="rise" className="flex flex-col overflow-hidden rounded-3xl border border-line-strong">
+            <li key={dish.menu}data-reveal="rise" className="flex flex-col overflow-hidden rounded-3xl border border-line-strong">
               {/* no inset: the card's corners and border frame the photo */}
               <div className="relative aspect-[4/3] overflow-hidden bg-mint">
                 <Image
@@ -90,7 +81,7 @@ export default function SignatureDishes() {
                 />
               </div>
               <div className="flex flex-1 flex-col p-5 sm:p-6">
-                <h3 className="text-32 leading-[1.05] text-ink">{dish.name}</h3>
+                <h3 className="text-32 leading-[1.05] text-ink">{dish.title}</h3>
                 <p className="mt-2.5 text-15 leading-[1.6] text-pretty text-body">{dish.description}</p>
                 <div className="mt-auto flex items-center justify-between gap-4 pt-6">
                   <span className={chip}>

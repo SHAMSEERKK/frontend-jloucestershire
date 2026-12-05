@@ -32,9 +32,9 @@ export default function Statement() {
     <section className="bg-background">
       <div className="container-fill py-section">
         <h2 data-reveal="lines" className="text-40 leading-[1.12] text-pretty text-ink sm:text-56 lg:text-72">
-          Long before NALA, <Photo src="/images/heirloom-tomatoes-with-burrata-on-a-green-plate.jpg" shape="plate" />{" "}
+          Long before NALA, <Photo src="/images/nala-plate-samosa-chana-chaat.jpg" shape="plate" />{" "}
           <em>there was Nala</em>, the warrior king who mastered{" "}
-          <Photo src="/images/black-truffle-shaved-over-handmade-pasta.jpg" shape="capsule" className="object-[50%_60%]" />{" "}
+          <Photo src="/images/nala-thalassery-biryani-lid-lifted.jpg" shape="capsule" className="object-[50%_60%]" />{" "}
           <em>the royal kitchen.</em>
         </h2>
 
